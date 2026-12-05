@@ -25,7 +25,7 @@
   "NAME": "TMC Assets",
   "SHORT": "TMC Assets",
   "VER": 11,
-  "VERSION": "1.13.1",
+  "VERSION": "1.14.0",
   "COLOR": "#0e7490",
   "COLOR_DARK": "#155e75",
   "REPORT_COLOR": "#1B7F3B",
@@ -58,8 +58,10 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic","N
 input,select,textarea,button{font:inherit;font-size:18px;min-height:58px;width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin:6px 0;background:#fff;color:#0f172a}
 textarea{min-height:80px}
 /* VER 9 (Johan 11 Nov 2026): machine details + More details */
-#asMore{margin:10px 0;border:2px solid #cbd5e1;border-radius:10px;padding:4px 10px;background:#f8fafc}#asMore>summary{font-size:19px;font-weight:700;min-height:52px;display:flex;align-items:center;cursor:pointer}#asMach h3,#asMore h3{margin:12px 0 2px}.asKv{margin:4px 0}.asKv b{font-weight:600}
+#asMore{margin:10px 0;border:2px solid #cbd5e1;border-radius:10px;padding:4px 10px;background:#f8fafc}#asMore>summary{font-size:19px;font-weight:700;min-height:56px;display:flex;align-items:center;cursor:pointer}#asMach h3,#asMore h3{margin:12px 0 2px}.asKv{margin:4px 0}.asKv b{font-weight:600}
 /* VER 10 (Johan 14 Nov 2026): big Fitted now switch on an excavator */
+.asSvc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0}.asSvc button{min-height:64px;font-size:18px;font-weight:800;margin:0}.asSvc button.on{background:var(--c);color:#fff}.asSvc button.oos.on{background:#dc2626;color:#fff;border-color:#dc2626}.asSvc button:not(.on){background:#fff;color:#334155;border:2px solid #94a3b8}#asSvcBox{margin:8px 0 12px}#asSvcBox h3{margin:6px 0}
+.oosTag{display:inline-block;background:#dc2626;color:#fff;font-weight:800;font-size:15px;line-height:1.2;padding:4px 10px;border-radius:8px;margin-top:4px}
 .asImpH{font-size:20px;font-weight:800;margin:10px 0 4px}#asImpBox{margin:8px 0 12px}.asImp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0}
 .asImp button{margin:0;min-height:64px;font-size:20px;font-weight:800;background:#e2e8f0;color:#0f172a;border:3px solid #cbd5e1;box-shadow:none;white-space:normal;line-height:1.2}
 .asImp button.on{background:#fffbeb;color:#0f172a;border-color:#f59e0b;outline:3px solid #f59e0b}
@@ -84,12 +86,12 @@ header .hLang{width:auto;min-height:56px;min-width:64px;margin:0;padding:0 8px;b
 header .t{display:flex;flex-direction:column;justify-content:center;line-height:1.15;overflow:hidden}header .tN{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header .hVer{display:block;font-size:10px;line-height:1.2;font-weight:600;color:#333333;white-space:nowrap}html[dir=rtl] header .hVer{text-align:right}.asPlOpen .n{display:block;overflow-wrap:anywhere}
 .dot{width:14px;height:14px;border-radius:50%;background:#94a3b8;display:inline-block}.dot.ok{background:#22c55e}.dot.err{background:#ef4444}.dot.busy{background:#f59e0b}
 main{padding:12px 12px 110px;max-width:600px;margin:0 auto}
-nav.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #cbd5e1;z-index:10;padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs button{flex:1;margin:0;border-radius:0;background:#fff;color:#475569;min-height:64px;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;padding:0 1px;min-width:0}
-nav.tabs button .ticon{font-size:24px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:2px solid #cbd5e1;z-index:10;padding-bottom:env(safe-area-inset-bottom);height:calc(74px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
+nav.tabs button{flex:1;margin:0;border-radius:0;background:#fff;color:#475569;min-height:72px;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;padding:0 1px;min-width:0}
+nav.tabs button .ticon{font-size:28px}
 /* Items tab/tile/heading use the Assets logo image, not the base 🧩 / 📦 emoji */
 img.asLogo{display:inline-block;vertical-align:middle;border-radius:6px;flex:none;object-fit:contain;background:#fff}
-nav.tabs button .ticon img.asLogo{width:24px;height:24px;display:block;margin:0 auto;border-radius:6px}
+nav.tabs button .ticon img.asLogo{width:28px;height:28px;display:block;margin:0 auto;border-radius:6px}
 .tile b img.asLogo{width:48px;height:48px;border-radius:10px;display:block}
 h2 img.asLogo{width:28px;height:28px;margin-inline-end:6px}
 nav.tabs button.on{color:var(--c);border-top:3px solid var(--c);background:#f0fdfa}
@@ -103,7 +105,7 @@ nav.tabs button.on{color:var(--c);border-top:3px solid var(--c);background:#f0fd
 .phView{display:block;width:100%;min-height:60px;font-size:19px;font-weight:700;margin:6px 0}.phOv{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;gap:10px}.phOv img{max-width:100%;max-height:80vh;object-fit:contain;background:#fff}.phOv .phMsg{color:#fff;font-size:20px;text-align:center}.phOv button{min-height:60px;font-size:20px;width:100%;max-width:420px}
 .phPick{display:flex;gap:8px}.phPick label{flex:1;min-height:64px;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--c);color:#fff;border-radius:10px;font-weight:700;font-size:17px;padding:6px;margin:6px 0;cursor:pointer}.phPick label.alt{background:#fff;color:var(--c);border:2px solid var(--c)}.phPick input{display:none}.phPrev{max-width:100%;border-radius:10px;margin-top:6px}
 .rep{width:100%;border-collapse:collapse;font-size:17px;margin:6px 0}.rep th{background:var(--rc);color:#fff;text-align:left;padding:12px 10px}.rep td{padding:12px 10px;border-bottom:1px solid #d1e7d8}.rep tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--rc) 10%,#fff)}.rep tfoot td{background:color-mix(in srgb,var(--rc) 22%,#fff);color:var(--rc);font-weight:800;border-top:3px solid var(--rc)}.repH{background:var(--rc);color:#fff;border-radius:10px;padding:12px;font-weight:800;font-size:19px;margin:6px 0}
-nav.tabs .tlab{display:block;width:100%;font-size:12px;line-height:1.2;text-align:center;white-space:nowrap;overflow:hidden;max-width:100%}
+nav.tabs .tlab{display:block;width:100%;font-size:13px;line-height:1.1;text-align:center;white-space:normal;overflow:hidden;max-width:100%}
 .rpBar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.rpBar button{margin:0;padding:6px 4px;font-size:16px}.rpBar button.on{background:var(--rc);color:#fff}
 .rpDates{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}.rpDates>div{min-width:0}.rpDates input{width:100%;min-width:0;max-width:100%;box-sizing:border-box}.rpDates label{margin:4px 0 0}
 .rpAct{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rpAct button{margin:0}.rpAct .rpBk{grid-column:1/-1}
@@ -378,7 +380,7 @@ function depAsOk(kind,o,n){  /* Assets: a Deputy may decide a pending item reque
   if(kind==="a")return pend.some(r=>(r.typ==="edit"||r.typ==="move")&&String(r.assetId)===String(n.id||o.id));
   return pend.some(r=>r.typ==="move"&&String(r.assetId)===String(n.assetId||o.assetId));
 }
-function put(kind,id,data){if(updLock){toast(t("updGo"));return false}const k=kind+":"+id;if(kind==="u"&&R[k]&&!R[k].del&&isMain(R[k].data)&&!mainKept(data)){toast(t("dscMain"));return false}if(kind==="u"&&!depUOk(k,data)){toast(t("depNo"));return false}/* VER 16 */if(kind!=="u"&&R[k]&&!R[k].del&&!canFix()&&!depApOk(kind,R[k].data,data)&&!depAsOk(kind,R[k].data,data)&&!staffImplementOk(kind,id,data)){alert(t("fixOnly"));return false}if(kind!=="u"&&!R[k]&&!canKind(kind,"add")){alert(t("noAccess"));return false}const u=Math.max(Date.now(),R[k]?R[k].u+1:0);R[k]={kind:kind,id:String(id),u:u,del:0,data:data};dirty[k]=1;saveR();syncSoon();return true}
+function put(kind,id,data){if(updLock){toast(t("updGo"));return false}const k=kind+":"+id;if(kind==="u"&&R[k]&&!R[k].del&&isMain(R[k].data)&&!mainKept(data)){toast(t("dscMain"));return false}if(kind==="u"&&!depUOk(k,data)){toast(t("depNo"));return false}/* VER 16 */if(kind!=="u"&&R[k]&&!R[k].del&&!canFix()&&!depApOk(kind,R[k].data,data)&&!depAsOk(kind,R[k].data,data)&&!staffImplementOk(kind,id,data)&&!depSvcOk(kind,id,data)){alert(t("fixOnly"));return false}if(kind!=="u"&&!R[k]&&!canKind(kind,"add")){alert(t("noAccess"));return false}const u=Math.max(Date.now(),R[k]?R[k].u+1:0);R[k]={kind:kind,id:String(id),u:u,del:0,data:data};dirty[k]=1;saveR();syncSoon();return true}
 function remove(kind,id){if(updLock){toast(t("updGo"));return false}const k=kind+":"+id;if(kind==="u")return false;if(kind!=="u"&&!canFix()){alert(t("fixOnly"));return false}const u=Math.max(Date.now(),R[k]?R[k].u+1:0);R[k]={kind:kind,id:String(id),u:u,del:1,data:null};dirty[k]=1;saveR();syncSoon();return true}
 /* fix(): Admin changes one field; old value, Admin name and time are kept in data._fix (audit column) and the server "Fix log" tab. */
 function fix(kind,id,field,val){if(!canFix())return false;const k=kind+":"+id,r=R[k];if(!r||r.del)return false;const d=Object.assign({},r.data),old=d[field];if(String(old)===String(val))return true;
@@ -761,13 +763,13 @@ asTyPecker:"كسارة",asTyFlowbin:"فلووبن",asTyGenerator:"مولد",asTy
 asNeedSerial:"اكتب الرقم التسلسلي أو رقم اللوحة. هذا هو المعرّف الثابت ولا يمكن تغييره لاحقًا.",asIdFixed:"هذا المعرّف لا يتغير أبدًا.",
 asIdUsed:"هذا المعرّف موجود على القائمة بالفعل."});
 /* VER 10 (Johan 14 Nov 2026): excavator Fitted now — Bucket / Pecker, any staff, logged */
-Object.assign(T.en,{asFitted:"Fitted now",asBucket:"Bucket",asPecker:"Pecker",asImpNone:"Not set",asHist:"History",asNoHist:"Nothing yet."});
-Object.assign(T.fr,{asFitted:"Monté maintenant",asBucket:"Godet",asPecker:"Brise-roche",asImpNone:"Non défini",asHist:"Historique",asNoHist:"Rien pour le moment."});
-Object.assign(T.af,{asFitted:"Nou gemonteer",asBucket:"Bak",asPecker:"Breekhamer",asImpNone:"Nie gestel",asHist:"Geskiedenis",asNoHist:"Nog niks nie."});
-Object.assign(T.ar,{asFitted:"مركّب الآن",asBucket:"جردل",asPecker:"مطرقة",asImpNone:"غير محدد",asHist:"السجل",asNoHist:"لا يوجد شيء بعد."});
+Object.assign(T.en,{asTyCrusher:"Crusher",asSvcH:"Service",asSvcIn:"✅ In service",asSvcOut:"⛔ Out of service",asOosLab:"Out of service",asFitted:"Fitted now",asBucket:"Bucket",asPecker:"Pecker",asImpNone:"Not set",asHist:"History",asNoHist:"Nothing yet."});
+Object.assign(T.fr,{asTyCrusher:"Concasseur",asSvcH:"Service",asSvcIn:"✅ En service",asSvcOut:"⛔ Hors service",asOosLab:"Hors service",asFitted:"Monté maintenant",asBucket:"Godet",asPecker:"Brise-roche",asImpNone:"Non défini",asHist:"Historique",asNoHist:"Rien pour le moment."});
+Object.assign(T.af,{asTyCrusher:"Breker",asSvcH:"Diens",asSvcIn:"✅ In diens",asSvcOut:"⛔ Buite diens",asOosLab:"Buite diens",asFitted:"Nou gemonteer",asBucket:"Bak",asPecker:"Breekhamer",asImpNone:"Nie gestel",asHist:"Geskiedenis",asNoHist:"Nog niks nie."});
+Object.assign(T.ar,{asTyCrusher:"محطة تكسير",asSvcH:"الخدمة",asSvcIn:"✅ في الخدمة",asSvcOut:"⛔ خارج الخدمة",asOosLab:"خارج الخدمة",asFitted:"مركّب الآن",asBucket:"جردل",asPecker:"مطرقة",asImpNone:"غير محدد",asHist:"السجل",asNoHist:"لا يوجد شيء بعد."});
 const AS={screen:"list",fltType:"all",fltCamp:"all",q:"",id:null,edit:0,pendingPhoto:null,thumbs:{},err:""};
 const AS_TZ="Africa/Ndjamena";
-const AS_TYPES=["vehicle","excavator","pecker","crane","telehandler","skidsteer","tlb","flowbin","generator","bowser","tent","starlink","table","bed","container","other"];
+const AS_TYPES=["vehicle","excavator","pecker","crane","telehandler","skidsteer","tlb","flowbin","generator","bowser","tent","starlink","table","bed","container","crusher","other"];
 
 /* VER 9 (Johan 11 Nov 2026): machine/vehicle details + More details, all optional, blank by default */
 Object.assign(T.en,{"asVin": "VIN / chassis number", "asIdFromVin": "Fleet number is filled in from the last 7 characters of the VIN.", "asVinMis": "Warning: the VIN ends in {v}, but the fleet number is {id}. The fleet number stays the same.", "asIdDup": "Warning: fleet number {id} is already used by {name}."});
@@ -842,12 +844,12 @@ function asExtraView(a){const row=f=>asFHas(f,a)?`<p class="hint asKv" data-f="$
   return `${mach?`<div id="asMachV"><h3>${esc(t("asMachH"))}</h3>${mach}</div>`:""}${stat}${more?`<div id="asMoreV"><h3>${esc(t("asMore"))}</h3>${more}</div>`:""}`}
 
 const AS_MV=["vehicle","excavator","pecker","crane","telehandler","skidsteer","tlb","flowbin","generator","bowser"];
-const AS_IC={vehicle:"🚗",excavator:"🚜",pecker:"🔨",crane:"🏗️",telehandler:"🚜",skidsteer:"🚜",tlb:"🚜",flowbin:"🛢️",generator:"⚡",bowser:"🛢️",tent:"⛺",starlink:"📡",table:"🪵",bed:"🛏️",container:"📦",other:"📦"};
+const AS_IC={vehicle:"🚗",excavator:"🚜",pecker:"🔨",crane:"🏗️",telehandler:"🚜",skidsteer:"🚜",tlb:"🚜",flowbin:"🛢️",generator:"⚡",bowser:"🛢️",tent:"⛺",starlink:"📡",table:"🪵",bed:"🛏️",container:"📦",crusher:"🪨",other:"📦"};
 /* VER 7: the SAME pictures as TMC Fuel v38 (copied from Fuel's VICON, read only). One picture per machine type;
    'vehicle' items use Fuel's car / tipper / drop side / tanker picture. Tents, Starlinks, tables, beds, containers, Other keep their icon in the same frame. */
 const AS_VICON={car:'<path d="M14 52 L22 34 Q26 28 34 28 H78 Q86 28 92 34 L102 44 H108 Q112 44 112 50 V58 H8 V54 Z" fill="#16a34a"/><path d="M30 34 H52 V44 H24 Z M58 34 H78 L88 44 H58 Z" fill="#bae6fd"/><rect x="26" y="22" width="56" height="5" rx="2" fill="#374151"/><circle cx="32" cy="58" r="10" fill="#1f2937"/><circle cx="32" cy="58" r="4.0" fill="#d1d5db"/><circle cx="88" cy="58" r="10" fill="#1f2937"/><circle cx="88" cy="58" r="4.0" fill="#d1d5db"/>',tipper:'<path d="M6 22 L66 14 L70 50 H10 Z" fill="#ea580c"/><path d="M74 26 H96 L110 40 V52 H74 Z" fill="#dc2626"/><path d="M80 30 H94 L104 40 H80 Z" fill="#bae6fd"/><rect x="8" y="50" width="104" height="6" fill="#374151"/><circle cx="22" cy="60" r="9" fill="#1f2937"/><circle cx="22" cy="60" r="3.6" fill="#d1d5db"/><circle cx="46" cy="60" r="9" fill="#1f2937"/><circle cx="46" cy="60" r="3.6" fill="#d1d5db"/><circle cx="96" cy="60" r="9" fill="#1f2937"/><circle cx="96" cy="60" r="3.6" fill="#d1d5db"/>',dropside:'<rect x="6" y="30" width="64" height="20" fill="#2563eb"/><path d="M6 30 V24 H70 V30" fill="none" stroke="#1e3a8a" stroke-width="4"/><line x1="28" y1="30" x2="28" y2="50" stroke="#1e3a8a" stroke-width="3"/><line x1="50" y1="30" x2="50" y2="50" stroke="#1e3a8a" stroke-width="3"/><path d="M74 24 H96 L110 38 V52 H74 Z" fill="#0ea5e9"/><path d="M80 28 H94 L104 38 H80 Z" fill="#e0f2fe"/><rect x="6" y="50" width="106" height="6" fill="#374151"/><circle cx="22" cy="60" r="9" fill="#1f2937"/><circle cx="22" cy="60" r="3.6" fill="#d1d5db"/><circle cx="46" cy="60" r="9" fill="#1f2937"/><circle cx="46" cy="60" r="3.6" fill="#d1d5db"/><circle cx="96" cy="60" r="9" fill="#1f2937"/><circle cx="96" cy="60" r="3.6" fill="#d1d5db"/>',tanker:'<rect x="6" y="22" width="66" height="30" rx="15" fill="#e5e7eb" stroke="#6b7280" stroke-width="3"/><rect x="10" y="34" width="58" height="6" fill="#dc2626"/><path d="M76 24 H96 L110 38 V52 H76 Z" fill="#dc2626"/><path d="M82 28 H94 L104 38 H82 Z" fill="#bae6fd"/><rect x="6" y="52" width="106" height="5" fill="#374151"/><circle cx="22" cy="61" r="9" fill="#1f2937"/><circle cx="22" cy="61" r="3.6" fill="#d1d5db"/><circle cx="46" cy="61" r="9" fill="#1f2937"/><circle cx="46" cy="61" r="3.6" fill="#d1d5db"/><circle cx="96" cy="61" r="9" fill="#1f2937"/><circle cx="96" cy="61" r="3.6" fill="#d1d5db"/>',crane:'<rect x="10" y="44" width="100" height="12" rx="3" fill="#facc15"/><rect x="76" y="30" width="22" height="16" fill="#eab308"/><path d="M80 33 H94 V42 H80 Z" fill="#bae6fd"/><path d="M40 44 L98 6 L102 12 L48 46 Z" fill="#f59e0b" stroke="#92400e" stroke-width="2"/><line x1="100" y1="10" x2="100" y2="30" stroke="#111" stroke-width="2"/><rect x="96" y="28" width="8" height="5" fill="#111"/><circle cx="22" cy="60" r="9" fill="#1f2937"/><circle cx="22" cy="60" r="3.6" fill="#d1d5db"/><circle cx="44" cy="60" r="9" fill="#1f2937"/><circle cx="44" cy="60" r="3.6" fill="#d1d5db"/><circle cx="78" cy="60" r="9" fill="#1f2937"/><circle cx="78" cy="60" r="3.6" fill="#d1d5db"/><circle cx="100" cy="60" r="9" fill="#1f2937"/><circle cx="100" cy="60" r="3.6" fill="#d1d5db"/>',telehandler:'<rect x="20" y="40" width="76" height="14" rx="4" fill="#f97316"/><rect x="56" y="22" width="22" height="20" rx="3" fill="#ea580c"/><path d="M60 26 H74 V38 H60 Z" fill="#bae6fd"/><path d="M28 42 L96 16 L100 24 L36 48 Z" fill="#374151"/><path d="M98 18 V30 H112" fill="none" stroke="#111" stroke-width="4"/><circle cx="32" cy="60" r="11" fill="#1f2937"/><circle cx="32" cy="60" r="4.4" fill="#d1d5db"/><circle cx="84" cy="60" r="11" fill="#1f2937"/><circle cx="84" cy="60" r="4.4" fill="#d1d5db"/>',skidsteer:'<rect x="26" y="20" width="44" height="38" rx="6" fill="#facc15"/><rect x="32" y="26" width="26" height="18" fill="#bae6fd"/><path d="M70 30 L96 36 L96 44 L70 42 Z" fill="#374151"/><path d="M94 30 H112 L106 56 H94 Z" fill="#4b5563"/><rect x="18" y="54" width="62" height="14" rx="7" fill="#1f2937"/><circle cx="32" cy="61" r="6" fill="#1f2937"/><circle cx="32" cy="61" r="2.4" fill="#d1d5db"/><circle cx="66" cy="61" r="6" fill="#1f2937"/><circle cx="66" cy="61" r="2.4" fill="#d1d5db"/>',tlb:'<rect x="28" y="34" width="56" height="18" rx="3" fill="#facc15"/><rect x="40" y="16" width="26" height="20" fill="#eab308"/><path d="M44 20 H62 V34 H44 Z" fill="#bae6fd"/><path d="M84 38 L104 40 L106 56 L96 58" fill="none" stroke="#374151" stroke-width="5"/><path d="M28 38 L10 22 L4 34" fill="none" stroke="#374151" stroke-width="5"/><path d="M2 30 L12 36 L6 44 Z" fill="#374151"/><circle cx="40" cy="60" r="11" fill="#1f2937"/><circle cx="40" cy="60" r="4.4" fill="#d1d5db"/><circle cx="78" cy="62" r="7" fill="#1f2937"/><circle cx="78" cy="62" r="2.8" fill="#d1d5db"/>',excavator:'<rect x="14" y="56" width="62" height="12" rx="6" fill="#1f2937"/><rect x="18" y="38" width="54" height="16" rx="3" fill="#f59e0b"/><rect x="48" y="22" width="20" height="18" fill="#d97706"/><path d="M52 26 H64 V36 H52 Z" fill="#bae6fd"/><path d="M66 40 L92 12 L110 30" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linejoin="round"/><path d="M104 28 L116 34 L110 50 L98 44 Z" fill="#374151"/>',pecker:'<rect x="14" y="56" width="62" height="12" rx="6" fill="#1f2937"/><rect x="18" y="38" width="54" height="16" rx="3" fill="#f59e0b"/><rect x="48" y="22" width="20" height="18" fill="#d97706"/><path d="M52 26 H64 V36 H52 Z" fill="#bae6fd"/><path d="M66 40 L92 12 L108 26" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linejoin="round"/><rect x="102" y="26" width="10" height="22" fill="#dc2626"/><path d="M104 48 H110 L107 60 Z" fill="#374151"/><path d="M114 56 l6 -3 M114 62 l6 1" stroke="#111" stroke-width="2"/>',bowser:'<rect x="30" y="18" width="80" height="32" rx="16" fill="#e5e7eb" stroke="#6b7280" stroke-width="3"/><rect x="34" y="31" width="72" height="6" fill="#dc2626"/><rect x="64" y="12" width="12" height="7" rx="2" fill="#6b7280"/><rect x="36" y="40" width="16" height="12" rx="2" fill="#374151"/><circle cx="44" cy="46" r="3.5" fill="#facc15"/><rect x="28" y="50" width="86" height="5" fill="#374151"/><path d="M30 52 L6 56" stroke="#374151" stroke-width="4" stroke-linecap="round"/><circle cx="6" cy="56" r="3" fill="#111"/><rect x="10" y="56" width="3" height="10" fill="#6b7280"/><circle cx="74" cy="61" r="9" fill="#1f2937"/><circle cx="74" cy="61" r="3.6" fill="#d1d5db"/><circle cx="96" cy="61" r="9" fill="#1f2937"/><circle cx="96" cy="61" r="3.6" fill="#d1d5db"/>',flowbin:'<rect x="12" y="18" width="96" height="42" rx="6" fill="#0891b2"/><rect x="18" y="24" width="84" height="8" fill="#67e8f9"/><rect x="16" y="60" width="10" height="8" fill="#374151"/><rect x="94" y="60" width="10" height="8" fill="#374151"/><circle cx="96" cy="44" r="7" fill="#fbbf24"/><text x="46" y="52" font-size="18" font-weight="900" fill="#fff" font-family="sans-serif">⛽</text>',generator:'<rect x="10" y="18" width="100" height="44" rx="6" fill="#16a34a"/><rect x="16" y="24" width="50" height="32" fill="#15803d"/><path d="M22 28 H60 M22 34 H60 M22 40 H60 M22 46 H60 M22 52 H60" stroke="#86efac" stroke-width="2"/><path d="M88 26 L78 42 H86 L80 56 L96 36 H88 L94 26 Z" fill="#facc15" stroke="#854d0e" stroke-width="1.5"/><rect x="14" y="62" width="12" height="6" fill="#374151"/><rect x="94" y="62" width="12" height="6" fill="#374151"/>'};
 const AS_VPIC=["car","tipper","dropside","tanker"];
-const AS_PICS=["car","tipper","dropside","tanker","crane","telehandler","skidsteer","tlb","excavator","pecker","flowbin","generator","bowser","tent","starlink","table","bed","container","other"];
+const AS_PICS=["car","tipper","dropside","tanker","crane","telehandler","skidsteer","tlb","excavator","pecker","flowbin","generator","bowser","tent","starlink","table","bed","container","crusher","other"];
 /* Fuel's picture for each Fuel seed machine (Fuel id s_<serial>), from Fuel's own type rules */
 const AS_FUEL_PIC={B052052:"car","0450":"crane",ZTH4018:"telehandler",D327778:"tipper",C310111:"skidsteer",Z403013:"tlb","1E33608":"dropside","1I22938":"tanker",KA00514:"excavator",KA00507:"excavator","Terex 1":"flowbin","Terex 2":"flowbin","938324H":"generator","094847K":"generator","094772K":"generator","094768K":"generator",KA04687:"excavator","6.5KW":"generator","LND10000T-G":"generator","LND10000T-T":"generator"};
 function asFuelGuess(v){const m=((v&&v.model)||"")+" "+((v&&v.note)||"");const t=[[/pecker|breaker|marteau/i,"pecker"],[/excavat|pelle/i,"excavator"],[/tipper|benne|howo/i,"tipper"],[/drop ?side|plateau/i,"dropside"],[/tanker|citerne|kouri/i,"tanker"],[/telli|tele/i,"telehandler"],[/crane|grue/i,"crane"],[/skid/i,"skidsteer"],[/tlb|backhoe|retro/i,"tlb"],[/generat|groupe|perkins|kw\b/i,"generator"],[/bowser/i,"bowser"],[/flowbin|terex/i,"flowbin"],[/cruiser|toyota|car|4x4|hilux|pick/i,"car"]];for(const a of t)if(a[0].test(m))return a[1];return ""}
@@ -915,6 +917,31 @@ function asSetImplement(a,to,u){
   if(put("m",mid,{id:mid,typ:"implement",assetId:a.id,name:a.name,fromImp:from,toImp:to,by:u.name,at:at})===false)return false;
   toast(t("asFitted")+": "+asImpLab(to));
   return true;
+}
+/* v1.14.0 (Johan 5 Dec 2026): OUT OF SERVICE. Admin and Deputy Admin only. Field svc = "out" or "in" (blank = in service). The item stays on the list, never deleted. */
+function asSvcVal(a){return a&&String(a.svc||"").toLowerCase()==="out"?"out":"in"}
+function asOosTag(a){return asSvcVal(a)==="out"?`<span class="oosTag" data-oos="1">⛔ ${esc(t("asOosLab"))}</span>`:""}
+function asSvcSwitch(a,u){
+  if(!a||!u||!(u.admin||isDep(u)))return "";
+  const cur=asSvcVal(a),btn=k=>`<button type="button" class="${cur===k?"on":""}${k==="out"?" oos":""}" data-assvc="${k}" id="asSvc_${k}">${esc(t(k==="out"?"asSvcOut":"asSvcIn"))}</button>`;
+  return `<div id="asSvcBox"><h3>${esc(t("asSvcH"))}</h3><div class="asSvc">${btn("in")}${btn("out")}</div></div>`;
+}
+function asSetSvc(a,to,u){
+  if(!a||!u||!(u.admin||isDep(u)))return false;
+  to=to==="out"?"out":"in";if(to===asSvcVal(a))return false;
+  const at=new Date().toISOString();
+  if(put("a",a.id,Object.assign({},a,{svc:to,svcAt:at,svcBy:u.name,updBy:u.name,updAt:at}))===false)return false;
+  toast(t(to==="out"?"asSvcOut":"asSvcIn"));
+  return true;
+}
+/* Deputy Admin may change ONLY the service status (svc, svcAt, svcBy, updBy, updAt) of an item. */
+function depSvcOk(kind,id,data){
+  const u=me();if(kind!=="a"||!isDep(u))return false;
+  const old=R[kind+":"+id];if(!old||old.del||!old.data||!data)return false;
+  if(data.svc!=null&&data.svc!==""&&data.svc!=="in"&&data.svc!=="out")return false;
+  const OK={svc:1,svcAt:1,svcBy:1,updBy:1,updAt:1},keys={};
+  Object.keys(old.data).forEach(k=>keys[k]=1);Object.keys(data).forEach(k=>keys[k]=1);
+  return Object.keys(keys).every(k=>OK[k]||String(old.data[k]==null?"":old.data[k])===String(data[k]==null?"":data[k]));
 }
 function asErr(msg){AS.err=msg||"";const e=$("asErr");if(!e)return;e.textContent=AS.err;e.style.display=AS.err?"block":"none"}
 function asEx(r){return !!(r&&(r.example||/\b(example|sample|exemple|voorbeeld)\b/i.test(String(r.name||r.note||""))))}
@@ -1042,7 +1069,7 @@ function asListHTML(u){
     const a=it.row,pend=it.pend,wait=!!pend;
     const camp=asWhere(Object.assign({},a,{campName:a.campName||asCampName(a.campId)}));
     const openId=it.kind==="r"?("r:"+a.id):a.id;
-    return `<button type="button" class="uli asOpen" id="asRow_${esc(a.id)}" data-open="${esc(openId)}">${asThumb(a,"ui asPicT")}<span class="ut"><span class="n">${esc(a.name||t("asNo"))}${asEx(a)?" · "+esc(t("asEx")):""}</span><small>${esc(asTy(a.type))}${a.serial?" · "+esc(a.serial):""} · ${esc(camp)}</small>${a.type==="excavator"?`<small class="asImpCard">${esc(asImpLine(a))}</small>`:""}<small>${esc(asCond(a.cond||"good"))}${a.holder?" · "+esc(a.holder):""}${wait?" · ":""}${wait?esc(t("asWait")):""}</small></span><span class="ch">›</span></button>`;
+    return `<button type="button" class="uli asOpen" id="asRow_${esc(a.id)}" data-open="${esc(openId)}">${asThumb(a,"ui asPicT")}<span class="ut"><span class="n">${esc(a.name||t("asNo"))}${asEx(a)?" · "+esc(t("asEx")):""}</span><small>${esc(asTy(a.type))}${a.serial?" · "+esc(a.serial):""} · ${esc(camp)}</small>${a.type==="excavator"?`<small class="asImpCard">${esc(asImpLine(a))}</small>`:""}<small>${esc(asCond(a.cond||"good"))}${a.holder?" · "+esc(a.holder):""}${wait?" · ":""}${wait?esc(t("asWait")):""}</small>${asOosTag(a)}</span><span class="ch">›</span></button>`;
   };
   const nPend=asPending().length;
   return `<div class="box" id="asList"><h2>${asLogo(28)} ${esc(t("asTitle"))}</h2>
@@ -1093,7 +1120,9 @@ function asDetailHTML(u){
   const hrow=m=>m.typ==="workshop"?`<div class="urow asMv asWsRow" data-mid="${esc(m.id)}"><span class="n">${esc(t("asFromWs"))}: ${esc(m.jobName||"")}</span><span class="hint">${esc(asWhen(m.at))} · ${esc(t("asBy"))}: ${esc(m.by||"")}</span></div>`:m.typ==="implement"?`<div class="urow asMv asImpRow" data-mid="${esc(m.id)}"><span class="n">${esc(asImpLab(m.fromImp)||t("asNo"))} → ${esc(asImpLab(m.toImp)||t("asNo"))}</span><span class="hint">${esc(asWhen(m.at))} · ${esc(t("asBy"))}: ${esc(m.by||"")}</span></div>`:`<div class="urow asMv" data-mid="${esc(m.id)}"><span class="n">${esc((asCampDn(m.fromCampId,m.fromName)||asCampName(m.fromCampId))+(m.fromPlaceName?" · "+m.fromPlaceName:""))} → ${esc((asCampDn(m.toCampId,m.toName)||asCampName(m.toCampId))+(m.toPlaceName?" · "+m.toPlaceName:""))}</span><span class="hint">${esc(asWhen(m.at))} · ${esc(t("asBy"))}: ${esc(m.by||"")}${m.note?" · "+esc(m.note):""}${asEx(m)?" · "+esc(t("asEx")):""}</span></div>`;
   return `<div class="box" id="asDetail"><h2>${esc(a.name)}</h2>${asThumb(a,"asHero")}
   <p><b>${esc(asTy(a.type))}</b>${asEx(a)?" · "+esc(t("asEx")):""}${pend?` · <span class="st pending" id="asWaitTag">${esc(t("asWait"))}</span>`:""}</p>
+  ${asOosTag(a)?`<p>${asOosTag(a)}</p>`:""}
   ${asImpSwitch(a)}
+  ${asSvcSwitch(a,u)}
   ${asBaseView(a)}
   ${asExtraView(a)}
   <p class="hint">${esc(t("asBy"))}: ${esc(a.by||"")} · ${esc(asWhen(a.at))}</p>
@@ -1280,6 +1309,7 @@ function bindWork(u){
   document.querySelectorAll("[data-aspic]").forEach(b=>b.onclick=()=>{AS._pic=b.dataset.aspic;AS._type=asPicCat(AS._pic);if(typ)typ.value=AS._type;picOn();machOn()});
   document.querySelectorAll("[data-ascond]").forEach(b=>b.onclick=()=>{AS._cond=b.dataset.ascond;document.querySelectorAll("[data-ascond]").forEach(x=>x.classList.toggle("on",x.dataset.ascond===AS._cond))});
   document.querySelectorAll("[data-asimp]").forEach(b=>b.onclick=()=>{if(asSetImplement(asItem(AS.id),b.dataset.asimp,u))render()});
+  document.querySelectorAll("[data-assvc]").forEach(b=>b.onclick=()=>{if(asSetSvc(asItem(AS.id),b.dataset.assvc,u))render()});
   document.querySelectorAll(".asOpen").forEach(b=>b.onclick=()=>asGo("detail",{id:b.dataset.open,edit:0}));
   document.querySelectorAll(".asYes").forEach(b=>b.onclick=()=>{asApprove(b.dataset.rid,u);render()});
   document.querySelectorAll(".asNo").forEach(b=>b.onclick=()=>{asReject(b.dataset.rid,u);render()});
@@ -1310,7 +1340,7 @@ bindMain=function(u){
   _asBind(u);
   const e=$("asHomeAp");if(e)e.onclick=()=>{tab="work";asGo("approvals")};
 };
-window.TMC.as=()=>AS;window.TMC.asPending=asPending;window.TMC.asApprove=asApprove;window.TMC.asReject=asReject;window.TMC.asItem=asItem;window.TMC.asCamps=asCampRows;window.TMC.asCampName=asCampName;window.TMC.AS_CAMP_DN=AS_CAMP_DN;window.TMC.asWhen=asWhen;window.TMC.AS_TZ=AS_TZ;window.TMC.AS_MASTER=AS_MASTER;window.TMC.AS_MV=AS_MV;window.TMC.asFixedId=asFixedId;window.TMC.asFuelId=asFuelId;window.TMC.asNormCamp=asNormCamp;window.TMC.asEnsureMachines=asEnsureMachines;window.TMC.asSetImplement=asSetImplement;window.TMC.asImpVal=asImpVal;window.TMC.asImpLab=asImpLab;window.TMC.asImpLine=asImpLine;window.TMC.staffImplementOk=staffImplementOk;
+window.TMC.as=()=>AS;window.TMC.asPending=asPending;window.TMC.asApprove=asApprove;window.TMC.asReject=asReject;window.TMC.asItem=asItem;window.TMC.asCamps=asCampRows;window.TMC.asCampName=asCampName;window.TMC.AS_CAMP_DN=AS_CAMP_DN;window.TMC.asWhen=asWhen;window.TMC.AS_TZ=AS_TZ;window.TMC.AS_MASTER=AS_MASTER;window.TMC.AS_MV=AS_MV;window.TMC.asFixedId=asFixedId;window.TMC.asFuelId=asFuelId;window.TMC.asNormCamp=asNormCamp;window.TMC.asEnsureMachines=asEnsureMachines;window.TMC.asSetImplement=asSetImplement;window.TMC.asImpVal=asImpVal;window.TMC.asImpLab=asImpLab;window.TMC.asImpLine=asImpLine;window.TMC.staffImplementOk=staffImplementOk;window.TMC.asSetSvc=asSetSvc;window.TMC.asSvcVal=asSvcVal;window.TMC.depSvcOk=depSvcOk;
 Object.assign(window.TMC,{asPlacesOf:asPlacesOf,asPlace:asPlace,asPlaceVal:asPlaceVal,asWhere:asWhere,asEnsurePlace:asEnsurePlace,asEnsurePlaces:asEnsurePlaces,asPlRename:asPlRename,asPlHide:asPlHide,asPlMerge:asPlMerge,asPlClean:asPlClean,verLabel:verLabel,AS_PL_SEED:AS_PL_SEED});
 /* ==================== APP FEATURES END ==================== */
 
