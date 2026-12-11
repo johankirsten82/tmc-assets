@@ -25,7 +25,7 @@
   "NAME": "TMC Assets",
   "SHORT": "TMC Assets",
   "VER": 11,
-  "VERSION": "1.14.0",
+  "VERSION": "1.15.0",
   "COLOR": "#0e7490",
   "COLOR_DARK": "#155e75",
   "REPORT_COLOR": "#1B7F3B",
@@ -312,6 +312,11 @@ let R=L.j("recs",{}),dirty=L.j("dirty",{});
 let dev=L.get("dev");if(!dev){dev="d"+Math.random().toString(36).slice(2,10);L.set("dev",dev)}
 const saveR=()=>{L.sj("recs",R);L.sj("dirty",dirty)};
 const all=kind=>Object.keys(R).map(k=>R[k]).filter(r=>r.kind===kind&&!r.del).map(r=>r.data);
+/* TMC STAFF LINK (9 Dec 2026): people from TMC Staff reach this phone as read-only "sf" records from this app's OWN server (kept in this app's own store, so they work offline).
+   Pick lists add them; nothing is ever written back to Staff; old records keep the names they were saved with. People marked Left are not offered. */
+function staffPeople(){return all("sf").filter(p=>p&&p.name&&p.status!=="left").sort((a,b)=>String(a.name).localeCompare(String(b.name)))}
+function staffNames(extra){const S={};(extra||[]).forEach(n=>{n=String(n==null?"":n).trim();if(n)S[n.toLowerCase().replace(/\s+/g," ")]=n});staffPeople().forEach(p=>{const k=String(p.name).toLowerCase().replace(/\s+/g," ");if(!S[k])S[k]=p.name});return Object.values(S).sort((a,b)=>a.localeCompare(b))}
+window.TMC=Object.assign(window.TMC||{},{staffPeople:staffPeople,staffNames:staffNames});
 /* ADMIN FIX RULE: staff may only ADD. Changing/deleting an existing record (not "u") is Admin-only; the server enforces it too. */
 /* PERMISSIONS: the Admin ticks what each person may do (CONFIG.PERMS). Admin = everything. The server checks too. */
 function permsOf(u){return u&&Array.isArray(u.perms)?u.perms:(C.PERM_DEFAULT||[])}
@@ -380,7 +385,7 @@ function depAsOk(kind,o,n){  /* Assets: a Deputy may decide a pending item reque
   if(kind==="a")return pend.some(r=>(r.typ==="edit"||r.typ==="move")&&String(r.assetId)===String(n.id||o.id));
   return pend.some(r=>r.typ==="move"&&String(r.assetId)===String(n.assetId||o.assetId));
 }
-function put(kind,id,data){if(updLock){toast(t("updGo"));return false}const k=kind+":"+id;if(kind==="u"&&R[k]&&!R[k].del&&isMain(R[k].data)&&!mainKept(data)){toast(t("dscMain"));return false}if(kind==="u"&&!depUOk(k,data)){toast(t("depNo"));return false}/* VER 16 */if(kind!=="u"&&R[k]&&!R[k].del&&!canFix()&&!depApOk(kind,R[k].data,data)&&!depAsOk(kind,R[k].data,data)&&!staffImplementOk(kind,id,data)&&!depSvcOk(kind,id,data)){alert(t("fixOnly"));return false}if(kind!=="u"&&!R[k]&&!canKind(kind,"add")){alert(t("noAccess"));return false}const u=Math.max(Date.now(),R[k]?R[k].u+1:0);R[k]={kind:kind,id:String(id),u:u,del:0,data:data};dirty[k]=1;saveR();syncSoon();return true}
+function put(kind,id,data){if(kind==="sf")return false;/* Staff people are read-only */if(updLock){toast(t("updGo"));return false}const k=kind+":"+id;if(kind==="u"&&R[k]&&!R[k].del&&isMain(R[k].data)&&!mainKept(data)){toast(t("dscMain"));return false}if(kind==="u"&&!depUOk(k,data)){toast(t("depNo"));return false}/* VER 16 */if(kind!=="u"&&R[k]&&!R[k].del&&!canFix()&&!depApOk(kind,R[k].data,data)&&!depAsOk(kind,R[k].data,data)&&!staffImplementOk(kind,id,data)&&!depSvcOk(kind,id,data)){alert(t("fixOnly"));return false}if(kind!=="u"&&!R[k]&&!canKind(kind,"add")){alert(t("noAccess"));return false}const u=Math.max(Date.now(),R[k]?R[k].u+1:0);R[k]={kind:kind,id:String(id),u:u,del:0,data:data};dirty[k]=1;saveR();syncSoon();return true}
 function remove(kind,id){if(updLock){toast(t("updGo"));return false}const k=kind+":"+id;if(kind==="u")return false;if(kind!=="u"&&!canFix()){alert(t("fixOnly"));return false}const u=Math.max(Date.now(),R[k]?R[k].u+1:0);R[k]={kind:kind,id:String(id),u:u,del:1,data:null};dirty[k]=1;saveR();syncSoon();return true}
 /* fix(): Admin changes one field; old value, Admin name and time are kept in data._fix (audit column) and the server "Fix log" tab. */
 function fix(kind,id,field,val){if(!canFix())return false;const k=kind+":"+id,r=R[k];if(!r||r.del)return false;const d=Object.assign({},r.data),old=d[field];if(String(old)===String(val))return true;
@@ -817,6 +822,8 @@ function asIdDupOf(id,exceptId){id=String(id||"").toLowerCase();if(!id)return nu
 function asIdWarn(id,exceptId){const d=asIdDupOf(id,exceptId);return d?t("asIdDup").replace("{id}",id).replace("{name}",d.name||""):""}
 function asVinWarn(vin,id){const v=asVin7(vin);return v&&id&&v.toUpperCase()!==String(id).toUpperCase()?t("asVinMis").replace("{v}",v).replace("{id}",id):""}
 function asIsMach(type){return AS_MV.indexOf(type)>=0}
+/* v1.15.0 TMC STAFF LINK (Johan 10 Dec 2026): the person boxes "Driver or operator" and "Who has it" offer the names from TMC Staff (A to Z) as suggestions, plus names already typed here before. Still a normal typing box: anything can be typed. */
+function asStaffDL(id){const ex=[];all("a").forEach(a=>{if(a){ex.push(a.driver,a.holder)}});all("m").forEach(m=>{if(m)ex.push(m.holder)});return `<datalist id="${id}">${staffNames(ex).map(n=>`<option value="${esc(n)}">`).join("")}</datalist>`}
 function asFIn(f,a){const k=f[0],v=a[k]==null?"":String(a[k]),id="asF_"+k,lab=`<label for="${id}">${esc(t(AS_FL[k]))}</label>`;
   if(f[1]==="sel")return lab+`<select id="${id}"><option value="">${esc(t("asPick"))}</option>${f[3].map(o=>`<option value="${o}"${v===o?" selected":""}>${esc(t(AS_STL[o]))}</option>`).join("")}</select>`;
   if(f[1]==="area")return lab+`<textarea id="${id}" spellcheck="true">${esc(v)}</textarea>`;
@@ -824,6 +831,7 @@ function asFIn(f,a){const k=f[0],v=a[k]==null?"":String(a[k]),id="asF_"+k,lab=`<
   if(f[1]==="vin")return lab+`<input id="${id}" type="text" autocomplete="off" spellcheck="false" autocapitalize="characters" style="text-transform:uppercase" value="${esc(v)}">${a.serial?"":`<p class="hint" id="asVinH">${esc(t("asIdFromVin"))}</p>`}<p class="err" id="asVinMis"${asVinWarn(v,a.serial)&&a.serial?' style="display:block"':""}>${esc(a.serial?asVinWarn(v,a.serial):"")}</p>`;
   if(f[1]==="num")return lab+`<input id="${id}" type="text" inputmode="numeric" autocomplete="off" value="${esc(v)}">`;
   if(f[1]==="meter"){const u=a.meterU||"";return lab+`<div style="display:grid;grid-template-columns:2fr 1fr;gap:6px"><input id="${id}" type="text" inputmode="numeric" autocomplete="off" value="${esc(v)}"><select id="asF_meterU" aria-label="${esc(t("asMeter"))}"><option value=""></option><option value="hrs"${u==="hrs"?" selected":""}>${esc(t("asHrs"))}</option><option value="km"${u==="km"?" selected":""}>${esc(t("asKm"))}</option></select></div>`}
+  if(k==="driver")return lab+`<input id="${id}" type="text" list="asDrvL" autocomplete="off" spellcheck="false" value="${esc(v)}">`+asStaffDL("asDrvL");/* v1.15.0 Staff names */
   return lab+`<input id="${id}" type="text" autocomplete="off" spellcheck="false" value="${esc(v)}">`}
 function asExtraFields(a,typ){a=a||{};const g=x=>AS_F.filter(f=>f[2]===x).map(f=>asFIn(f,a)).join("");
   return `<div id="asMach"${asIsMach(typ)?"":' style="display:none"'}><h3>${esc(t("asMachH"))}</h3>${g("m")}</div>${g("s")}
@@ -1089,7 +1097,7 @@ function asFields(a){
   <label for="asSerial">${esc(t("asSerial"))}</label><input id="asSerial" data-draft="asSerial" type="text" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="${esc(t("asSerialH"))}" value="${esc(a.serial||"")}"${a.serial||asVin7(a.vin)?" readonly":""}>${a.serial?`<p class="hint">${esc(t("asIdFixed"))}</p>`:""}<p class="err" id="asIdDup"></p>
   <label for="asCamp">${esc(t("asCamp"))}</label><select id="asCamp" data-draft="asCamp">${asCampRows().map(c=>`<option value="${esc(c.id)}"${c.id===camp?" selected":""}>${esc(asCampDn(c.id,c.name))}${c.example?" ("+esc(t("asEx"))+")":""}</option>`).join("")}</select>
   ${asPlaceFields("asPlace",camp||((asCampRows()[0]||{}).id||""),a.placeId||"")}
-  <label for="asHolder">${esc(t("asHolder"))}</label><input id="asHolder" data-draft="asHolder" type="text" autocomplete="off" spellcheck="true" autocapitalize="words" placeholder="${esc(t("asHolderH"))}" value="${esc(a.holder||"")}">
+  <label for="asHolder">${esc(t("asHolder"))}</label><input id="asHolder" data-draft="asHolder" type="text" list="asHoldL" autocomplete="off" spellcheck="true" autocapitalize="words" placeholder="${esc(t("asHolderH"))}" value="${esc(a.holder||"")}">${asStaffDL("asHoldL")}
   <p class="hint">${esc(t("asCond"))}</p><div class="rpBar" id="asCondBar">${condBtn("good",t("asGood"))}${condBtn("repair",t("asRepair"))}${condBtn("broken",t("asBroken"))}</div>
   ${asExtraFields(a,typ)}
   <p class="hint">${esc(t("asPhoto"))}</p>${photoHTML("asPhPick")}<img id="asPic" class="phPrev" alt="" style="${AS.pendingPhoto||(a.ph&&AS.thumbs[a.ph])?"max-height:180px;width:100%;object-fit:contain;background:#f8fafc":"display:none"}"${AS.pendingPhoto||(a.ph&&AS.thumbs[a.ph])?` src="${esc(AS.pendingPhoto||AS.thumbs[a.ph])}"`:""}>`;
@@ -1138,7 +1146,7 @@ function asMoveHTML(u){
   <p class="hint">${esc(t("asFrom"))}: ${esc(asWhere(Object.assign({},a,{campName:a.campName||asCampName(a.campId)})))}</p>
   <label for="asTo">${esc(t("asMoveTo"))}</label><select id="asTo">${asCampRows().filter(c=>c.id!==a.campId).map(c=>`<option value="${esc(c.id)}">${esc(asCampDn(c.id,c.name))}${c.example?" ("+esc(t("asEx"))+")":""}</option>`).join("")}</select>
   ${asPlaceFields("asToPl",(asCampRows().filter(c=>c.id!==a.campId)[0]||{}).id||"","")}
-  <label for="asHolder">${esc(t("asHolder"))}</label><input id="asHolder" data-draft="asMoveHolder" type="text" autocomplete="off" spellcheck="true" autocapitalize="words" value="${esc(a.holder||"")}">
+  <label for="asHolder">${esc(t("asHolder"))}</label><input id="asHolder" data-draft="asMoveHolder" type="text" list="asHoldML" autocomplete="off" spellcheck="true" autocapitalize="words" value="${esc(a.holder||"")}">${asStaffDL("asHoldML")}
   <label for="asNote">${esc(t("asMoveNote"))}</label><textarea id="asNote" data-draft="asMoveNote" rows="2" autocomplete="off" spellcheck="true" placeholder="${esc(t("asMoveNoteH"))}"></textarea>
   <p class="err" id="asErr"${AS.err?' style="display:block"':""}>${esc(AS.err||"")}</p>
   <button type="button" id="asSaveMove">${esc(t("asSaveMove"))}</button></div>`;
