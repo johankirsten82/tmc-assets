@@ -25,7 +25,7 @@
   "NAME": "TMC Assets",
   "SHORT": "TMC Assets",
   "VER": 11,
-  "VERSION": "1.17.0",
+  "VERSION": "1.17.1",
   "COLOR": "#0e7490",
   "COLOR_DARK": "#155e75",
   "REPORT_COLOR": "#1B7F3B",
@@ -111,6 +111,7 @@ nav.tabs .tlab{display:block;width:100%;font-size:13px;line-height:1.1;text-alig
 .rpAct{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rpAct button{margin:0}.rpAct .rpBk{grid-column:1/-1}
 .rpXls{background:var(--rc)}.rpList button{text-align:start}
 #rpOut .rep{table-layout:fixed;font-size:15px}#rpOut .rep th,#rpOut .rep td{padding:10px 6px;overflow-wrap:anywhere}.rep th{text-align:start}.rep .nm{text-align:end}
+.repSX{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}.repSX .rep{min-width:760px}#rpOut .repSX .rep th,#rpOut .repSX .rep td{overflow-wrap:normal;word-break:normal}
 @media print{header,nav.tabs,.bar,.noPr,button{display:none!important}body{background:#fff;padding:0}.box{box-shadow:none}#rpOut .rep th,#rpOut .rep tfoot td,#rpOut .rep tbody tr:nth-child(even) td,.repH{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .box{background:#fff;border-radius:14px;padding:14px;margin:0 0 12px;box-shadow:0 1px 3px #0002}
 .ph{border:4px dashed #f59e0b;background:#fffbeb;text-align:center}
@@ -688,7 +689,7 @@ function rpRange(){const n=new Date(),td=ymd(n);if(rp.p==="month")return [td.sli
 function rpData(def){const [f,to]=rpRange(),rows=(def.rows(f,to)||[]),tot={};def.cols.forEach(c=>{if(c.sum)tot[c.key]=rows.reduce((a,r)=>a+(+r[c.key]||0),0)});return {f:f,to:to,rows:rows,tot:tot}}
 const fmtN=(v,d)=>v==null||v===""?"":(+v).toFixed(d||0);
 /* table in the company green (same look as TMC.reportHTML) */
-function repTable(def,D){const cs=def.cols;return `<div class="repH">📊 ${esc(tx(def.title))}</div><p class="hint" id="rpPer">${esc(t("rpPeriod"))}: ${esc(D.f===D.to?D.f:D.f+" → "+D.to)}</p><table class="rep"><thead><tr>${cs.map(c=>`<th${c.num?' class="nm"':""}>${esc(tx(c.label))}</th>`).join("")}</tr></thead><tbody>${D.rows.length?D.rows.map(r=>`<tr>${cs.map(c=>`<td${c.num?' class="nm"':""}>${esc(c.num?fmtN(r[c.key],c.d):r[c.key])}</td>`).join("")}</tr>`).join(""):`<tr><td colspan="${cs.length}">${esc(t("rpNone"))}</td></tr>`}</tbody><tfoot><tr>${cs.map((c,i)=>`<td${c.num?' class="nm"':""}>${i===0?esc(tx(def.totalLabel||"rpTot")):c.sum?esc(fmtN(D.tot[c.key],c.d)):""}</td>`).join("")}</tr></tfoot></table>`}
+function repTable(def,D){const cs=def.cols;return `<div class="repH">📊 ${esc(tx(def.title))}</div><p class="hint" id="rpPer">${esc(t("rpPeriod"))}: ${esc(D.f===D.to?D.f:D.f+" → "+D.to)}</p>${def.scrollX?`<div class="repSX" id="repSX">`:""}<table class="rep"><thead><tr>${cs.map(c=>`<th${c.num?' class="nm"':""}>${esc(tx(c.label))}</th>`).join("")}</tr></thead><tbody>${D.rows.length?D.rows.map(r=>`<tr>${cs.map(c=>`<td${c.num?' class="nm"':""}>${esc(c.num?fmtN(r[c.key],c.d):r[c.key])}</td>`).join("")}</tr>`).join(""):`<tr><td colspan="${cs.length}">${esc(t("rpNone"))}</td></tr>`}</tbody><tfoot><tr>${cs.map((c,i)=>`<td${c.num?' class="nm"':""}>${i===0?(def.countTotal?esc(tx(def.totalLabel||"rpTot")+": "+D.rows.length):esc(tx(def.totalLabel||"rpTot"))):c.sum?esc(fmtN(D.tot[c.key],c.d)):""}</td>`).join("")}</tr></tfoot></table>${def.scrollX?"</div>":""}`}
 const XL=(()=>{const CT=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CT[n]=c>>>0}
  const crc=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CT[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
  const zip=fs=>{const E=new TextEncoder(),P=[],D=[];let off=0;const u16=(a,v)=>a.push(v&255,(v>>8)&255),u32=(a,v)=>a.push(v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255);
@@ -719,7 +720,7 @@ function repXlsx(def,D){const cs=def.cols,R=[],a=5,b=4+Math.max(D.rows.length,1)
  R.push(cs.map(c=>({v:tx(c.label),s:"h"})));
  if(!D.rows.length)R.push([{v:t("rpNone"),s:"b"}]);
  D.rows.forEach((r,i)=>{const s=i%2?"a":"b";R.push(cs.map(c=>{const v=r[c.key];return c.num&&v!==""&&v!=null&&isFinite(+v)?{v:+v,d:c.d||0,s:s}:{v:v==null?"":String(v),s:s}}))});
- R.push(cs.map((c,i)=>i===0?{v:tx(def.totalLabel||"rpTot"),s:"t"}:c.sum?{v:+fmtN(D.tot[c.key],c.d),d:c.d||0,s:"t",f:`SUM(${XL.col(i)}${a}:${XL.col(i)}${b})`}:{v:"",s:"t"}));
+ R.push(cs.map((c,i)=>i===0?{v:def.countTotal?tx(def.totalLabel||"rpTot")+": "+D.rows.length:tx(def.totalLabel||"rpTot"),s:"t"}:c.sum?{v:+fmtN(D.tot[c.key],c.d),d:c.d||0,s:"t",f:`SUM(${XL.col(i)}${a}:${XL.col(i)}${b})`}:{v:"",s:"t"}));
  const nm=(C.SHORT+" "+tx(def.title)+" "+(D.f===D.to?D.f:D.f+" to "+D.to)).replace(/[\\\/:*?"<>|]/g," ");
  return {name:nm+".xlsx",blob:XL.book(tx(def.title),R,cs.map(c=>c.num?14:24),C.REPORT_COLOR)}}
 function sendXls(o){const f=typeof File==="function"?new File([o.blob],o.name,{type:o.blob.type}):null;
@@ -1061,21 +1062,26 @@ function asSiteOf(a){
   return AS_SITES.find(x=>x.rx.test(nm))||null;
 }
 function asSiteItems(k){return all("a").filter(a=>{const s=asSiteOf(a);return s&&s.k===k}).map(a=>({kind:"a",row:a,pend:asPendFor(a.id)[0]||null})).sort((x,y)=>String(x.row.name||"").localeCompare(String(y.row.name||"")))}
+/* v1.17.1: site GPS from Tibesti-site-inventory.xlsx (GPS: HQ, GZ, Terex). 10 Alpha, Bardai, N'Djamena have no recorded GPS yet, so nothing is shown there. */
+const AS_SITE_GPS={
+ hq:{g:`22°02'40.7"N, 18°20'01.2"E`,n:""},
+ gz:{g:`21°39'15.2"N, 18°29'56.6"E`,n:`HQ ↔ GZ: 71.64 km · Terex: 21°46'10.5"N, 18°32'44.2"E`}};
+function asSiteGpsHTML(k){const g=AS_SITE_GPS[k];if(!g)return "";return `<span class="asSiteGps" data-gps="${k}" dir="ltr">📍 GPS: ${esc(g.g)}</span>${g.n?`<span class="asSiteGpsN" dir="ltr">${esc(g.n)}</span>`:""}`}
 function asSitesSorted(){return AS_SITES.slice().sort((a,b)=>a.name.localeCompare(b.name,"en",{numeric:true}))}
 function asSitesHTML(u){
   const cnt={};all("a").forEach(a=>{const s=asSiteOf(a);if(s)cnt[s.k]=(cnt[s.k]||0)+1});
   return `<div class="box" id="asSites"><h2>📍 ${esc(t("asSites"))}</h2><p class="hint">${esc(t("asSitesH"))}</p>
-  ${asSitesSorted().map(s=>`<button type="button" class="uli asSiteBtn" id="asSite_${s.k}" data-site="${s.k}"><span class="ui">${s.ic}</span><span class="ut"><span class="n"><bdi>${esc(s.name)}</bdi></span><small>${esc(t("asSiteSub_"+s.k))}</small></span><span class="asSiCnt" aria-label="${esc(t("asSiteItems"))}">${cnt[s.k]||0}</span><span class="ch">›</span></button>`).join("")}</div>`;
+  ${asSitesSorted().map(s=>`<button type="button" class="uli asSiteBtn" id="asSite_${s.k}" data-site="${s.k}"><span class="ui">${s.ic}</span><span class="ut"><span class="n"><bdi>${esc(s.name)}</bdi></span><small>${esc(t("asSiteSub_"+s.k))}</small>${asSiteGpsHTML(s.k)}</span><span class="asSiCnt" aria-label="${esc(t("asSiteItems"))}">${cnt[s.k]||0}</span><span class="ch">›</span></button>`).join("")}</div>`;
 }
 function asSiteHTML(u){
   const s=AS_SITES.find(x=>x.k===AS.site);if(!s){AS.screen="sites";AS.site=null;return asSitesHTML(u)}
   const rows=asSiteItems(s.k);
   return `<div class="box" id="asSite"><h2>${s.ic} <bdi>${esc(s.name)}</bdi></h2>
-  <div class="asSiteOv" id="asSiteOv">${esc(t("asSiteOv_"+s.k))}</div>
+  <div class="asSiteOv" id="asSiteOv">${esc(t("asSiteOv_"+s.k))}${AS_SITE_GPS[s.k]?`<div class="asSiteGpsBox">${asSiteGpsHTML(s.k)}</div>`:""}</div>
   <p class="hint" id="asSiteCnt"><b>${rows.length}</b> ${esc(t("asSiteN"))}</p>
   ${rows.length?rows.map(asRowHTML).join(""):`<p class="hint" id="asSiteEmpty">${esc(t("asSiteNone"))}</p>`}</div>`;
 }
-{const st=document.createElement("style");st.textContent=".uli.asSiteBtn{min-height:76px;margin:10px 0;padding:10px 12px;background:#ecfeff;border:3px solid #67e8f9;border-radius:16px;font-size:19px;gap:10px}.uli.asSiteBtn:active{background:#cffafe}.asSiteBtn .ui{font-size:32px}.asSiteBtn .ut{flex:1;min-width:0}.asSiteBtn small{display:block;font-size:14px;font-weight:600;color:#475569;margin-top:2px}.asSiCnt{min-width:40px;height:40px;line-height:40px;padding:0 8px;text-align:center;border-radius:20px;background:#0e7490;color:#fff;font-size:19px;font-weight:800;flex:none}.asSiteOv{background:#ecfeff;border:2px solid #67e8f9;border-radius:12px;padding:10px 12px;font-size:16px;line-height:1.4;margin:6px 0 10px}";document.head.appendChild(st)}
+{const st=document.createElement("style");st.textContent=".uli.asSiteBtn{min-height:76px;margin:10px 0;padding:10px 12px;background:#ecfeff;border:3px solid #67e8f9;border-radius:16px;font-size:19px;gap:10px}.uli.asSiteBtn:active{background:#cffafe}.asSiteBtn .ui{font-size:32px}.asSiteBtn .ut{flex:1;min-width:0}.asSiteBtn small{display:block;font-size:14px;font-weight:600;color:#475569;margin-top:2px}.asSiCnt{min-width:40px;height:40px;line-height:40px;padding:0 8px;text-align:center;border-radius:20px;background:#0e7490;color:#fff;font-size:19px;font-weight:800;flex:none}.asSiteGps{display:block;font-size:14px;font-weight:700;color:#0e7490;margin-top:3px;overflow-wrap:anywhere}.asSiteGpsN{display:block;font-size:13px;font-weight:600;color:#475569;overflow-wrap:anywhere}.asSiteGpsBox{margin-top:6px;padding-top:6px;border-top:1px dashed #67e8f9}.asSiteOv{background:#ecfeff;border:2px solid #67e8f9;border-radius:12px;padding:10px 12px;font-size:16px;line-height:1.4;margin:6px 0 10px}";document.head.appendChild(st)}
 /* GZ seed list (Johan 14 Nov 2026 06:20 / 06:23 / 06:28; Hendrik's and Pedro's spellings confirmed). Stable ids p_gz_01..p_gz_19 in the order Johan gave them; shown A–Z. */
 const AS_PL_MAX=60,AS_PL_SEED={campId:"c_gz",places:["Johan's Tent","Cliff's Tent","Elton's Tent","Michael's Tent","Ben's Tent","Shaun's Tent","Alex's Tent","Sebastiaan's Tent","Hendrik's Tent","Pedro's Tent","Expats Kitchen","Kitchen","Geology Tent","Hausa Tent","Operators Tent","Military Tent","Chef Tent","Workshop","Service Department"]};
 function asPlClean(n){return String(n||"").trim().replace(/\s+/g," ").slice(0,AS_PL_MAX).trim()}
@@ -1159,6 +1165,19 @@ addReport({id:"asType",title:{en:"Count per type",fr:"Nombre par type",ar:"ال�
 addReport({id:"asFix",title:{en:"Broken or needs repair",fr:"Cassé ou à réparer",ar:"معطوب أو يحتاج إلى إصلاح",af:"Stuk of moet herstel word"},
   cols:[{key:"name",label:{en:"Item",fr:"Article",ar:"العنصر",af:"Item"}},{key:"type",label:{en:"Type",fr:"Type",ar:"النوع",af:"Tipe"}},{key:"camp",label:{en:"Camp",fr:"Camp",ar:"مخيم",af:"Kamp"}},{key:"cond",label:{en:"Condition",fr:"État",ar:"الحالة",af:"Toestand"}}],
   rows:(f,to)=>all("a").filter(a=>a.cond==="repair"||a.cond==="broken").sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(a=>({name:a.name,type:asTy(a.type),camp:asCampVal(a),cond:asCond(a.cond)}))});
+/* ===== v1.17.1 (Johan 13 Dec 2026): Full Site Inventory report = every active asset, by Site / Camp (A-Z, blank camp last as "Incoming / Unassigned"), then Item (A-Z). ===== */
+addReport({id:"asInv",title:{en:"Full Site Inventory",fr:"Inventaire complet des sites",ar:"جرد المواقع الكامل",af:"Volledige terrein-inventaris"},countTotal:true,scrollX:true,
+  cols:[{key:"camp",label:{en:"Site / Camp",fr:"Site / Camp",ar:"الموقع / المخيم",af:"Terrein / Kamp"}},
+        {key:"name",label:{en:"Item",fr:"Article",ar:"العنصر",af:"Item"}},
+        {key:"type",label:{en:"Type",fr:"Type",ar:"النوع",af:"Tipe"}},
+        {key:"serial",label:{en:"Serial / VIN",fr:"N° de série / VIN",ar:"الرقم التسلسلي / VIN",af:"Reeksnommer / VIN"}},
+        {key:"power",label:{en:"Powered by",fr:"Alimenté par",ar:"يعمل بـ",af:"Krag vanaf"}},
+        {key:"cond",label:{en:"Condition",fr:"État",ar:"الحالة",af:"Toestand"}},
+        {key:"notes",label:{en:"Notes",fr:"Notes",ar:"ملاحظات",af:"Notas"}}],
+  rows:(f,to)=>{const az=(x,y)=>String(x||"").localeCompare(String(y||""),undefined,{sensitivity:"base",numeric:true});
+    return all("a").map(a=>{const p=a&&a.poweredBy?asItem(a.poweredBy):null;return {camp:asCampVal(a)||"",name:a.name||"",type:asTy(a.type),serial:a.serial||"",power:p?(p.name||""):"",cond:asCond(a.cond),notes:a.notes||""}})
+      .sort((x,y)=>(!x.camp-!y.camp)||az(x.camp,y.camp)||az(x.name,y.name))
+      .map(r=>r.camp?r:Object.assign(r,{camp:"Incoming / Unassigned"}))}});
 function workHTML(u){
   asEnsureCamps();asEnsureMachines();asEnsurePlaces();
   if(!canKind("a","view")&&!canKind("r","view"))return `<div class="box"><p>${esc(t("noAccess"))}</p></div>`;
