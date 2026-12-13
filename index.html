@@ -25,7 +25,7 @@
   "NAME": "TMC Assets",
   "SHORT": "TMC Assets",
   "VER": 11,
-  "VERSION": "1.16.6",
+  "VERSION": "1.17.0",
   "COLOR": "#0e7490",
   "COLOR_DARK": "#155e75",
   "REPORT_COLOR": "#1B7F3B",
@@ -612,7 +612,7 @@ function viewHTML(u){
   if(tab==="reports")return repScreenHTML(u);
   const np=users().filter(x=>x.status==="pending").length;
   return `<div class="box hhero" id="hHero"><img src="icons/icon-192.png" alt="" width="64" height="64"><div><h2>${esc(C.NAME)}</h2><div id="hDate">${esc(new Date().toLocaleDateString(dLoc(),{weekday:"long",day:"numeric",month:"long",year:"numeric"}))}</div><div class="hhi" id="hHello">👋 ${esc(t("hello"))}, ${esc(u.name)}</div></div></div><button type="button" class="sec loBand" id="hOut">${esc(t("logout"))}</button>
-  <div class="tiles">${workOk(u)?`<button type="button" class="tile" data-tab="work"><b>${asLogo(24)}</b>${esc(t("work"))}</button>`:""}</div>`;
+  <div class="tiles">${workOk(u)?`<button type="button" class="tile" data-tab="work"><b>${asLogo(24)}</b>${esc(t("work"))}</button><button type="button" class="tile" id="asSitesTile"><b>📍</b>${esc(t("asSites"))}</button>`:""}</div>`;
 }
 /* ---- PHOTO: every photo field = 2 big buttons (camera OR phone gallery), same handler ----
    photoHTML(id) -> HTML; bindPhoto(id, cb) -> cb(dataUrl) after resize/compress (VER 9: max 800px, JPEG 0.5 → ≤ ~100 KB). */
@@ -773,7 +773,7 @@ Object.assign(T.en,{asTyCrusher:"Crusher",asSvcH:"Service",asSvcIn:"✅ In servi
 Object.assign(T.fr,{asTyCrusher:"Concasseur",asSvcH:"Service",asSvcIn:"✅ En service",asSvcOut:"⛔ Hors service",asOosLab:"Hors service",asFitted:"Monté maintenant",asBucket:"Godet",asPecker:"Brise-roche",asImpNone:"Non défini",asHist:"Historique",asNoHist:"Rien pour le moment."});
 Object.assign(T.af,{asTyCrusher:"Breker",asSvcH:"Diens",asSvcIn:"✅ In diens",asSvcOut:"⛔ Buite diens",asOosLab:"Buite diens",asFitted:"Nou gemonteer",asBucket:"Bak",asPecker:"Breekhamer",asImpNone:"Nie gestel",asHist:"Geskiedenis",asNoHist:"Nog niks nie."});
 Object.assign(T.ar,{asTyCrusher:"محطة تكسير",asSvcH:"الخدمة",asSvcIn:"✅ في الخدمة",asSvcOut:"⛔ خارج الخدمة",asOosLab:"خارج الخدمة",asFitted:"مركّب الآن",asBucket:"جردل",asPecker:"مطرقة",asImpNone:"غير محدد",asHist:"السجل",asNoHist:"لا يوجد شيء بعد."});
-const AS={screen:"list",fltType:"all",fltCamp:"all",q:"",id:null,edit:0,pendingPhoto:null,thumbs:{},err:""};
+const AS={site:null,fromSite:0,screen:"list",fltType:"all",fltCamp:"all",q:"",id:null,edit:0,pendingPhoto:null,thumbs:{},err:""};
 const AS_TZ="Africa/Ndjamena";
 const AS_TYPES=["vehicle","excavator","pecker","crane","telehandler","skidsteer","tlb","flowbin","generator","bowser","tent","starlink","table","bed","container","crusher","other"];
 
@@ -996,7 +996,7 @@ function depSvcOk(kind,id,data){
 }
 function asErr(msg){AS.err=msg||"";const e=$("asErr");if(!e)return;e.textContent=AS.err;e.style.display=AS.err?"block":"none"}
 function asEx(r){return !!(r&&(r.example||/\b(example|sample|exemple|voorbeeld)\b/i.test(String(r.name||r.note||""))))}
-function asDefaults(){return[{id:"c_hq",name:"HQ",example:0},{id:"c_gz",name:"GZ",example:0},{id:"c_10alfa",name:"10 Alfa",example:0},{id:"c_production",name:"Production",example:0},{id:"c_terex",name:"Terex",example:0},{id:"c_workshop",name:"Workshop",example:0},{id:"c_crusher",name:"Mobile Crusher",example:0},{id:"c_spare",name:"Spare",example:0}]}
+function asDefaults(){return[{id:"c_hq",name:"HQ",example:0},{id:"c_gz",name:"GZ",example:0},{id:"c_10alfa",name:"10 Alfa",example:0},{id:"c_bardai",name:"Bardai",example:0},{id:"c_ndjamena",name:"N'Djamena",example:0},{id:"c_production",name:"Production",example:0},{id:"c_terex",name:"Terex",example:0},{id:"c_workshop",name:"Workshop",example:0},{id:"c_crusher",name:"Mobile Crusher",example:0},{id:"c_spare",name:"Spare",example:0}]}
 function asCampRows(){const rows=all("c").filter(c=>c&&c.name);return rows.length?rows.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))):asDefaults()}
 function asCamp(id){return asCampRows().find(c=>c.id===id)||null}
 /* Johan 14 Nov 2026 06:31: camp DISPLAY names (proper names, same in every language). Display only: camp ids, camp records and
@@ -1018,6 +1018,64 @@ Object.assign(T.en,{asPlace:"Place",asPlaceNone:"No place",asPlaceAdd:"➕ Add n
 Object.assign(T.fr,{asPlace:"Lieu",asPlaceNone:"Aucun lieu",asPlaceAdd:"➕ Ajouter un nouveau lieu",asPlaceNewL:"Nom du nouveau lieu",asPlaceNewH:"ex. Tente de Johan",asNeedPlace:"Écrivez le nom du nouveau lieu.",asPlaces:"Lieux",asPlacesH:"Admin seulement. Les lieux de chaque camp. Le personnel en ajoute depuis le formulaire de l'article.",asPlNone:"Pas encore de lieu dans ce camp.",asPlRename:"Renommer",asPlHide:"Masquer",asPlShow:"Afficher",asPlHidden:"Masqué",asPlMerge:"Fusionner dans",asPlMergeGo:"Fusionner",asPlItems:"Articles : {n}",asPlUsed:"Ce lieu existe déjà dans ce camp.",asFromWs:"Depuis l'atelier"});
 Object.assign(T.af,{asPlace:"Plek",asPlaceNone:"Geen plek",asPlaceAdd:"➕ Voeg nuwe plek by",asPlaceNewL:"Naam van nuwe plek",asPlaceNewH:"bv. Johan se Tent",asNeedPlace:"Tik die nuwe plek se naam.",asPlaces:"Plekke",asPlacesH:"Net Admin. Plekke onder elke kamp. Personeel voeg nuwes by op die itemvorm.",asPlNone:"Nog geen plekke in hierdie kamp nie.",asPlRename:"Hernoem",asPlHide:"Versteek",asPlShow:"Wys",asPlHidden:"Weggesteek",asPlMerge:"Voeg saam by",asPlMergeGo:"Voeg saam",asPlItems:"Items: {n}",asPlUsed:"Daardie plek is al in hierdie kamp.",asFromWs:"Van Werkswinkel"});
 Object.assign(T.ar,{asPlace:"المكان",asPlaceNone:"بدون مكان",asPlaceAdd:"➕ إضافة مكان جديد",asPlaceNewL:"اسم المكان الجديد",asPlaceNewH:"مثلاً خيمة يوهان",asNeedPlace:"اكتب اسم المكان الجديد.",asPlaces:"الأماكن",asPlacesH:"للمسؤول فقط. الأماكن داخل كل مخيم. يضيف الموظفون أماكن جديدة من نموذج العنصر.",asPlNone:"لا توجد أماكن في هذا المخيم بعد.",asPlRename:"إعادة تسمية",asPlHide:"إخفاء",asPlShow:"إظهار",asPlHidden:"مخفي",asPlMerge:"دمج في",asPlMergeGo:"دمج",asPlItems:"العناصر: {n}",asPlUsed:"هذا المكان موجود في هذا المخيم بالفعل.",asFromWs:"من الورشة"});
+/* ===== v1.17.0 SITES (Johan 13 Dec 2026): 📍 Sites tile on Home -> 5 big site buttons -> one site's items. Camp ids are never changed; sites only GROUP the existing camps/items. ===== */
+Object.assign(T.en,{asSites:"Sites",asSitesH:"Tap a site to see everything there.",asSiteItems:"Items here",asSiteNone:"Nothing loaded here yet. When you add an item and choose this site, it shows here.",asSiteN:"items",
+ asSiteSub_alfa:"Camp · solar · tents",asSiteSub_bardai:"Airstrip hub",asSiteSub_gz:"Mine, plant & workshop",asSiteSub_hq:"Camp · solar · water",asSiteSub_ndj:"Head office & guesthouse",
+ asSiteOv_alfa:"6.5 kW solar (4 panels, 4 batteries) · 5 Bow Tents · 2 Junior Bow Tents",
+ asSiteOv_bardai:"Charter airstrip hub · HQ ↔ Bardai road run (3–4 days) · AvMax flights to N'Djamena",
+ asSiteOv_gz:"Main mine & plant · 6.5 kW solar (8 panels, 8 batteries) · 5× 6×4 m tents · 10 Senior Bow Tents · 3× 40 ft Workshop containers",
+ asSiteOv_hq:"6.5 kW solar (8 panels, 4 batteries) · 3,000 L water tank · 1× 6×4 m tent · 1× 40 ft container (2 bedrooms, kitchen, bathroom) · Starlink",
+ asSiteOv_ndj:"Tradecom head office & rented guesthouse"});
+Object.assign(T.fr,{asSites:"Sites",asSitesH:"Touchez un site pour voir tout ce qui s'y trouve.",asSiteItems:"Articles ici",asSiteNone:"Rien n'est encore chargé ici. Quand vous ajoutez un article et choisissez ce site, il apparaît ici.",asSiteN:"articles",
+ asSiteSub_alfa:"Camp · solaire · tentes",asSiteSub_bardai:"Hub de la piste",asSiteSub_gz:"Mine, usine et atelier",asSiteSub_hq:"Camp · solaire · eau",asSiteSub_ndj:"Siège et maison d'hôtes",
+ asSiteOv_alfa:"Solaire 6,5 kW (4 panneaux, 4 batteries) · 5 tentes Bow · 2 tentes Junior Bow",
+ asSiteOv_bardai:"Hub de la piste charter · Route HQ ↔ Bardai (3–4 jours) · Vols AvMax vers N'Djamena",
+ asSiteOv_gz:"Mine et usine principales · Solaire 6,5 kW (8 panneaux, 8 batteries) · 5 tentes 6×4 m · 10 tentes Senior Bow · 3 conteneurs 40 pieds de l'atelier",
+ asSiteOv_hq:"Solaire 6,5 kW (8 panneaux, 4 batteries) · Réservoir d'eau 3 000 L · 1 tente 6×4 m · 1 conteneur 40 pieds (2 chambres, cuisine, salle de bain) · Starlink",
+ asSiteOv_ndj:"Siège de Tradecom et maison d'hôtes louée"});
+Object.assign(T.af,{asSites:"Terreine",asSitesH:"Tik 'n terrein om alles daar te sien.",asSiteItems:"Items hier",asSiteNone:"Nog niks hier gelaai nie. Wanneer jy 'n item byvoeg en hierdie terrein kies, wys dit hier.",asSiteN:"items",
+ asSiteSub_alfa:"Kamp · son · tente",asSiteSub_bardai:"Landingstrook-spilpunt",asSiteSub_gz:"Myn, aanleg en werkswinkel",asSiteSub_hq:"Kamp · son · water",asSiteSub_ndj:"Hoofkantoor en gastehuis",
+ asSiteOv_alfa:"6.5 kW son (4 panele, 4 batterye) · 5 Bow-tente · 2 Junior Bow-tente",
+ asSiteOv_bardai:"Charter-landingstrook-spilpunt · HQ ↔ Bardai padrit (3–4 dae) · AvMax-vlugte na N'Djamena",
+ asSiteOv_gz:"Hoofmyn en aanleg · 6.5 kW son (8 panele, 8 batterye) · 5× 6×4 m tente · 10 Senior Bow-tente · 3× 40 vt Werkswinkel-houers",
+ asSiteOv_hq:"6.5 kW son (8 panele, 4 batterye) · 3 000 L watertenk · 1× 6×4 m tent · 1× 40 vt houer (2 slaapkamers, kombuis, badkamer) · Starlink",
+ asSiteOv_ndj:"Tradecom-hoofkantoor en gehuurde gastehuis"});
+Object.assign(T.ar,{asSites:"المواقع",asSitesH:"اضغط على موقع لرؤية كل ما فيه.",asSiteItems:"العناصر هنا",asSiteNone:"لم يتم تحميل أي شيء هنا بعد. عند إضافة عنصر واختيار هذا الموقع سيظهر هنا.",asSiteN:"عناصر",
+ asSiteSub_alfa:"مخيم · طاقة شمسية · خيام",asSiteSub_bardai:"مركز المدرج",asSiteSub_gz:"منجم ومصنع وورشة",asSiteSub_hq:"مخيم · طاقة شمسية · مياه",asSiteSub_ndj:"المكتب الرئيسي ودار الضيافة",
+ asSiteOv_alfa:"طاقة شمسية 6.5 كيلوواط (4 ألواح، 4 بطاريات) · 5 خيام بو · 2 خيمة بو صغيرة",
+ asSiteOv_bardai:"مركز مدرج الطائرات المستأجرة · رحلة الطريق HQ ↔ Bardai (3–4 أيام) · رحلات AvMax إلى N'Djamena",
+ asSiteOv_gz:"المنجم والمصنع الرئيسي · طاقة شمسية 6.5 كيلوواط (8 ألواح، 8 بطاريات) · 5 خيام 6×4 م · 10 خيام بو كبيرة · 3 حاويات 40 قدم للورشة",
+ asSiteOv_hq:"طاقة شمسية 6.5 كيلوواط (8 ألواح، 4 بطاريات) · خزان مياه 3000 لتر · خيمة 6×4 م · حاوية 40 قدم (غرفتا نوم، مطبخ، حمام) · Starlink",
+ asSiteOv_ndj:"المكتب الرئيسي لشركة Tradecom ودار ضيافة مستأجرة"});
+/* order here = match priority; the buttons are sorted A–Z by name on screen. ids = existing camp ids (unchanged); rx = camp-name fallback */
+const AS_SITES=[
+ {k:"alfa",ic:"🏕️",name:"10 Alpha Camp",ids:["c_10alfa"],rx:/10\s*(alpha|alfa)/i},
+ {k:"bardai",ic:"✈️",name:"Bardai",ids:["c_bardai"],rx:/bardai/i},
+ {k:"gz",ic:"⛏️",name:"GZ - Ground Zero",ids:["c_gz","c_workshop","c_production","c_prod","c_crusher"],rx:/(^|[^a-z])gz([^a-z]|$)|ground\s*zero|workshop|production|crusher/i},
+ {k:"hq",ic:"🏢",name:"HQ - Headquarters",ids:["c_hq"],rx:/(^|[^a-z])hq([^a-z]|$)|headquarters/i},
+ {k:"ndj",ic:"🏙️",name:"N'Djamena",ids:["c_ndjamena"],rx:/n['’]?\s*djamena/i}];
+function asSiteOf(a){
+  if(!a)return null;const cid=a.campId||"";
+  const s=AS_SITES.find(x=>cid&&x.ids.indexOf(cid)>=0);if(s)return s;
+  const nm=String(a.campName||"")+" | "+String(asCampVal(a)||"");
+  return AS_SITES.find(x=>x.rx.test(nm))||null;
+}
+function asSiteItems(k){return all("a").filter(a=>{const s=asSiteOf(a);return s&&s.k===k}).map(a=>({kind:"a",row:a,pend:asPendFor(a.id)[0]||null})).sort((x,y)=>String(x.row.name||"").localeCompare(String(y.row.name||"")))}
+function asSitesSorted(){return AS_SITES.slice().sort((a,b)=>a.name.localeCompare(b.name,"en",{numeric:true}))}
+function asSitesHTML(u){
+  const cnt={};all("a").forEach(a=>{const s=asSiteOf(a);if(s)cnt[s.k]=(cnt[s.k]||0)+1});
+  return `<div class="box" id="asSites"><h2>📍 ${esc(t("asSites"))}</h2><p class="hint">${esc(t("asSitesH"))}</p>
+  ${asSitesSorted().map(s=>`<button type="button" class="uli asSiteBtn" id="asSite_${s.k}" data-site="${s.k}"><span class="ui">${s.ic}</span><span class="ut"><span class="n"><bdi>${esc(s.name)}</bdi></span><small>${esc(t("asSiteSub_"+s.k))}</small></span><span class="asSiCnt" aria-label="${esc(t("asSiteItems"))}">${cnt[s.k]||0}</span><span class="ch">›</span></button>`).join("")}</div>`;
+}
+function asSiteHTML(u){
+  const s=AS_SITES.find(x=>x.k===AS.site);if(!s){AS.screen="sites";AS.site=null;return asSitesHTML(u)}
+  const rows=asSiteItems(s.k);
+  return `<div class="box" id="asSite"><h2>${s.ic} <bdi>${esc(s.name)}</bdi></h2>
+  <div class="asSiteOv" id="asSiteOv">${esc(t("asSiteOv_"+s.k))}</div>
+  <p class="hint" id="asSiteCnt"><b>${rows.length}</b> ${esc(t("asSiteN"))}</p>
+  ${rows.length?rows.map(asRowHTML).join(""):`<p class="hint" id="asSiteEmpty">${esc(t("asSiteNone"))}</p>`}</div>`;
+}
+{const st=document.createElement("style");st.textContent=".uli.asSiteBtn{min-height:76px;margin:10px 0;padding:10px 12px;background:#ecfeff;border:3px solid #67e8f9;border-radius:16px;font-size:19px;gap:10px}.uli.asSiteBtn:active{background:#cffafe}.asSiteBtn .ui{font-size:32px}.asSiteBtn .ut{flex:1;min-width:0}.asSiteBtn small{display:block;font-size:14px;font-weight:600;color:#475569;margin-top:2px}.asSiCnt{min-width:40px;height:40px;line-height:40px;padding:0 8px;text-align:center;border-radius:20px;background:#0e7490;color:#fff;font-size:19px;font-weight:800;flex:none}.asSiteOv{background:#ecfeff;border:2px solid #67e8f9;border-radius:12px;padding:10px 12px;font-size:16px;line-height:1.4;margin:6px 0 10px}";document.head.appendChild(st)}
 /* GZ seed list (Johan 14 Nov 2026 06:20 / 06:23 / 06:28; Hendrik's and Pedro's spellings confirmed). Stable ids p_gz_01..p_gz_19 in the order Johan gave them; shown A–Z. */
 const AS_PL_MAX=60,AS_PL_SEED={campId:"c_gz",places:["Johan's Tent","Cliff's Tent","Elton's Tent","Michael's Tent","Ben's Tent","Shaun's Tent","Alex's Tent","Sebastiaan's Tent","Hendrik's Tent","Pedro's Tent","Expats Kitchen","Kitchen","Geology Tent","Hausa Tent","Operators Tent","Military Tent","Chef Tent","Workshop","Service Department"]};
 function asPlClean(n){return String(n||"").trim().replace(/\s+/g," ").slice(0,AS_PL_MAX).trim()}
@@ -1106,6 +1164,8 @@ function workHTML(u){
   if(!canKind("a","view")&&!canKind("r","view"))return `<div class="box"><p>${esc(t("noAccess"))}</p></div>`;
   if(AS.screen==="form")return asFormHTML(u);
   if(AS.screen==="detail")return asDetailHTML(u);
+  if(AS.screen==="sites")return asSitesHTML(u);
+  if(AS.screen==="site")return asSiteHTML(u);
   if(AS.screen==="move")return asMoveHTML(u);
   if(AS.screen==="approvals")return asApprHTML(u);
   if(AS.screen==="camps")return asCampsHTML(u);
@@ -1114,14 +1174,15 @@ function workHTML(u){
   if(AS.screen==="places")return u.admin?asPlacesHTML(u):asListHTML(u);
   return asListHTML(u);
 }
-function asListHTML(u){
-  const rows=asListRows();
-  const row=it=>{
+function asRowHTML(it){
     const a=it.row,pend=it.pend,wait=!!pend;
     const camp=asWhere(Object.assign({},a,{campName:a.campName||asCampName(a.campId)}));
     const openId=it.kind==="r"?("r:"+a.id):a.id;
     return `<button type="button" class="uli asOpen" id="asRow_${esc(a.id)}" data-open="${esc(openId)}">${asThumb(a,"ui asPicT")}<span class="ut"><span class="n">${esc(a.name||t("asNo"))}${asEx(a)?" · "+esc(t("asEx")):""}</span><small>${esc(asTy(a.type))}${a.serial?" · "+esc(a.serial):""} · ${esc(camp)}</small>${a.type==="excavator"?`<small class="asImpCard">${esc(asImpLine(a))}</small>`:""}<small>${esc(asCond(a.cond||"good"))}${a.holder?" · "+esc(a.holder):""}${wait?" · ":""}${wait?esc(t("asWait")):""}</small>${asRentTag(a)}${asPwrTag(a)}${asPwrsTag(a)}${asOosTag(a)}</span><span class="ch">›</span></button>`;
-  };
+}
+function asListHTML(u){
+  const rows=asListRows();
+  const row=asRowHTML;
   const nPend=asPending().length;
   return `<div class="box" id="asList"><h2>${asLogo(28)} ${esc(t("asTitle"))}</h2>
   ${u.admin||isDep(u)?`<div class="rpAct">${nPend?`<button type="button" id="asApprBtn">${esc(t("asAppr"))} (${nPend})</button>`:`<button type="button" class="sec" id="asApprBtn">${esc(t("asAppr"))}</button>`}${u.admin?`<button type="button" class="sec" id="asCampsBtn">${esc(t("asCamps"))}</button>`:""}</div>${u.admin?(()=>{const n=asGrvRows().length;return `<button type="button" class="${n?"":"sec"}" id="asGrvBtn">📥 ${esc(t("asGrv"))}${n?" ("+n+")":""}</button>`})():""}`:""}
@@ -1370,7 +1431,8 @@ function bindWork(u){
   document.querySelectorAll("[data-ascond]").forEach(b=>b.onclick=()=>{AS._cond=b.dataset.ascond;document.querySelectorAll("[data-ascond]").forEach(x=>x.classList.toggle("on",x.dataset.ascond===AS._cond))});
   document.querySelectorAll("[data-asimp]").forEach(b=>b.onclick=()=>{if(asSetImplement(asItem(AS.id),b.dataset.asimp,u))render()});
   document.querySelectorAll("[data-assvc]").forEach(b=>b.onclick=()=>{if(asSetSvc(asItem(AS.id),b.dataset.assvc,u))render()});
-  document.querySelectorAll(".asOpen").forEach(b=>b.onclick=()=>asGo("detail",{id:b.dataset.open,edit:0}));
+  document.querySelectorAll(".asOpen").forEach(b=>b.onclick=()=>{const fs=AS.screen==="site"?1:0;asGo("detail",{id:b.dataset.open,edit:0,fromSite:fs})});
+  document.querySelectorAll(".asSiteBtn").forEach(b=>b.onclick=()=>asGo("site",{site:b.dataset.site,fromSite:0}));
   document.querySelectorAll(".asYes").forEach(b=>b.onclick=()=>{asApprove(b.dataset.rid,u);render()});
   document.querySelectorAll(".asNo").forEach(b=>b.onclick=()=>{asReject(b.dataset.rid,u);render()});
   const q=$("asQ");if(q){q.oninput=()=>{AS.q=q.value};q.onchange=()=>{AS.q=q.value;render()};q.onkeydown=e=>{if(e.key==="Enter"){AS.q=q.value;render()}}}
@@ -1381,9 +1443,9 @@ function bindWork(u){
 }
 function asNav(){
   if(asNav.done||!window.TMC.nav)return;asNav.done=1;const N=window.TMC.nav;
-  N.keys.push(o=>{if(o.t==="work"){o.sc=AS.screen;o.ai=AS.id||"";o.ed=AS.edit?1:0}return o});
-  N.sets.push(o=>{if(o.t==="work"){AS.screen=o.sc||"list";AS.id=o.ai||null;AS.edit=o.ed?1:0;AS.pendingPhoto=null}});
-  N.ups.push(()=>{if(tab!=="work")return false;let to=null;if(AS.screen==="move"||(AS.screen==="form"&&AS.edit))to="detail";else if(AS.screen==="form"&&AS.prefill&&AS.prefill.grvId){to="grv";AS.prefill=null}else if(AS.screen==="campform"||AS.screen==="places")to="camps";else if(AS.screen==="detail"||AS.screen==="form"||AS.screen==="approvals"||AS.screen==="camps"||AS.screen==="grv")to="list";else return false;AS.screen=to;AS.pendingPhoto=null;if(to==="list"){AS.id=null;AS.edit=0}N.st=N.st.filter(k=>{try{const o=JSON.parse(k);return !(o.t==="work"&&o.sc&&o.sc!=="list")}catch(e){return true}});return true});
+  N.keys.push(o=>{if(o.t==="work"){o.sc=AS.screen;o.ai=AS.id||"";o.ed=AS.edit?1:0;if(AS.site)o.si=AS.site;if(AS.fromSite)o.fs=1}return o});
+  N.sets.push(o=>{if(o.t==="work"){AS.screen=o.sc||"list";AS.id=o.ai||null;AS.edit=o.ed?1:0;AS.site=o.si||null;AS.fromSite=o.fs?1:0;AS.pendingPhoto=null}});
+  N.ups.push(()=>{if(tab!=="work")return false;let to=null;if(AS.screen==="site")to="sites";else if(AS.screen==="detail"&&AS.fromSite&&AS.site)to="site";else if(AS.screen==="move"||(AS.screen==="form"&&AS.edit))to="detail";else if(AS.screen==="form"&&AS.prefill&&AS.prefill.grvId){to="grv";AS.prefill=null}else if(AS.screen==="campform"||AS.screen==="places")to="camps";else if(AS.screen==="detail"||AS.screen==="form"||AS.screen==="approvals"||AS.screen==="camps"||AS.screen==="grv")to="list";else return false;AS.screen=to;AS.pendingPhoto=null;if(to==="list"||to==="sites"||to==="site"){AS.id=null;AS.edit=0}if(to!=="site"&&to!=="detail"&&to!=="sites")AS.fromSite=0;if(to==="sites")AS.site=null;N.st=N.st.filter(k=>{try{const o=JSON.parse(k);return !(o.t==="work"&&o.sc&&o.sc!=="list")}catch(e){return true}});return true});
   N.dirty.push(()=>tab==="work"&&AS.screen==="form"&&!!AS.pendingPhoto);
   N.clear.push(()=>{AS.pendingPhoto=null});
 }
@@ -1398,6 +1460,8 @@ viewHTML=function(u){
 };
 bindMain=function(u){
   _asBind(u);
+  {const it=document.querySelector(".tile[data-tab=work]");if(it)it.onclick=()=>{if(AS.screen==="sites"||AS.screen==="site"||AS.fromSite){AS.screen="list";AS.site=null;AS.fromSite=0;AS.id=null;AS.edit=0}tab="work";shareQr=0;syncScr=0;render()}}
+  {const st=$("asSitesTile");if(st)st.onclick=()=>{AS.screen="sites";AS.site=null;AS.fromSite=0;AS.id=null;AS.edit=0;tab="work";shareQr=0;syncScr=0;render()}}
   const e=$("asHomeAp");if(e)e.onclick=()=>{tab="work";asGo("approvals")};
 };
 window.TMC.as=()=>AS;window.TMC.asPending=asPending;window.TMC.asApprove=asApprove;window.TMC.asReject=asReject;window.TMC.asItem=asItem;window.TMC.asCamps=asCampRows;window.TMC.asCampName=asCampName;window.TMC.AS_CAMP_DN=AS_CAMP_DN;window.TMC.asWhen=asWhen;window.TMC.AS_TZ=AS_TZ;window.TMC.AS_MASTER=AS_MASTER;window.TMC.AS_MV=AS_MV;window.TMC.asFixedId=asFixedId;window.TMC.asFuelId=asFuelId;window.TMC.asNormCamp=asNormCamp;window.TMC.asEnsureMachines=asEnsureMachines;window.TMC.asSetImplement=asSetImplement;window.TMC.asImpVal=asImpVal;window.TMC.asImpLab=asImpLab;window.TMC.asImpLine=asImpLine;window.TMC.staffImplementOk=staffImplementOk;window.TMC.asSetSvc=asSetSvc;window.TMC.asSvcVal=asSvcVal;window.TMC.depSvcOk=depSvcOk;
