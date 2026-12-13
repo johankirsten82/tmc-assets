@@ -25,7 +25,7 @@
   "NAME": "TMC Assets",
   "SHORT": "TMC Assets",
   "VER": 11,
-  "VERSION": "1.16.4",
+  "VERSION": "1.16.5",
   "COLOR": "#0e7490",
   "COLOR_DARK": "#155e75",
   "REPORT_COLOR": "#1B7F3B",
@@ -889,6 +889,13 @@ function asPicKey(a){a=a||{};const ty=a.type||"other",ok=k=>k&&asPicCat(k)===ty&
 function asPicHTML(k,ty,col){return AS_VICON[k]?`<svg class="vic" viewBox="0 0 120 74" role="img" aria-label="${esc(k)}">${paintVIcon(AS_VICON[k],col,k)}</svg>`:`<span class="ni">${AS_IC[ty||k]||"📦"}</span>`}
 function asVKey(k,name,serial){const nm=String(name||""),sr=String(serial||"").toUpperCase();if(k!=="car")return k;if(/hilux/i.test(nm)&&AS_VICON.hilux)return "hilux";if((/cruiser/i.test(nm)||sr==="B052052")&&AS_VICON.cruiserLC)return "cruiserLC";return k}
 function asThumb(a,cls){const k=asVKey(asPicKey(a),a&&a.name,a&&a.serial);return `<span class="${cls}">${asPicHTML(k,a&&a.type,a&&(a.color||a.colour))}</span>`}
+/* v1.16.5 (Johan, 13 Dec 2026): Rented / 2nd vehicle flag on vehicles (rented:1). Rotation reads them as its 2nd vehicles; Fuel and the old feed readers do not get them. */
+const asRentNow=()=>{if(AS._rented!=null)return AS._rented?1:0;const a=AS.edit?asItem(AS.id):null;return a&&a.rented?1:0};
+Object.entries({en:{asRentQ:"🚙 Rented / 2nd vehicle?",asRentNo:"🏢 Company vehicle",asRentYes:"🚙 Rented / 2nd vehicle",asRentTag:"Rented / 2nd vehicle"},
+  fr:{asRentQ:"🚙 Loué / 2e véhicule ?",asRentNo:"🏢 Véhicule de la société",asRentYes:"🚙 Loué / 2e véhicule",asRentTag:"Loué / 2e véhicule"},
+  ar:{asRentQ:"🚙 مستأجر / مركبة ثانية؟",asRentNo:"🏢 مركبة الشركة",asRentYes:"🚙 مستأجر / مركبة ثانية",asRentTag:"مستأجر / مركبة ثانية"},
+  af:{asRentQ:"🚙 Gehuur / 2de voertuig?",asRentNo:"🏢 Maatskappy-voertuig",asRentYes:"🚙 Gehuur / 2de voertuig",asRentTag:"Gehuur / 2de voertuig"}}).forEach(e=>{if(T[e[0]])Object.assign(T[e[0]],e[1])});
+{const st=document.createElement("style");st.textContent=".asRent{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 8px}.asRent button{margin:0;min-height:64px;font-size:17px;font-weight:800;white-space:normal;line-height:1.2;background:#fff;color:#334155;border:3px solid #cbd5e1}.asRent button.on{background:#fffbeb;color:#0f172a;border-color:#f59e0b;outline:3px solid #f59e0b}.rentTag{display:inline-block;background:#7c3aed;color:#fff;font-weight:800;font-size:15px;line-height:1.2;padding:4px 10px;border-radius:8px;margin-top:4px;margin-inline-end:6px}";document.head.appendChild(st)}
 const asColNow=()=>{if(AS._color!=null)return AS._color;const a=AS.edit?asItem(AS.id):null;return a?(a.color||a.colour||""):""};
 const asColPrevHTML=(k,col)=>AS_VICON[k]?`<svg class="vic" viewBox="0 0 120 74" role="img" aria-label="${esc(k)}">${paintVIcon(AS_VICON[k],col,k)}</svg>`:""
 function asFixedId(serial){return "m_"+String(serial||"").replace(/[^A-Za-z0-9]/g,"")}
@@ -951,6 +958,7 @@ function asSetImplement(a,to,u){
 }
 /* v1.14.0 (Johan 5 Dec 2026): OUT OF SERVICE. Admin and Deputy Admin only. Field svc = "out" or "in" (blank = in service). The item stays on the list, never deleted. */
 function asSvcVal(a){return a&&String(a.svc||"").toLowerCase()==="out"?"out":"in"}
+function asRentTag(a){return a&&a.rented&&a.type==="vehicle"?`<span class="rentTag" data-rent="1">🚙 ${esc(t("asRentTag"))}</span>`:""}
 function asOosTag(a){return asSvcVal(a)==="out"?`<span class="oosTag" data-oos="1">⛔ ${esc(t("asOosLab"))}</span>`:""}
 function asSvcSwitch(a,u){
   if(!a||!u||!(u.admin||isDep(u)))return "";
@@ -1100,7 +1108,7 @@ function asListHTML(u){
     const a=it.row,pend=it.pend,wait=!!pend;
     const camp=asWhere(Object.assign({},a,{campName:a.campName||asCampName(a.campId)}));
     const openId=it.kind==="r"?("r:"+a.id):a.id;
-    return `<button type="button" class="uli asOpen" id="asRow_${esc(a.id)}" data-open="${esc(openId)}">${asThumb(a,"ui asPicT")}<span class="ut"><span class="n">${esc(a.name||t("asNo"))}${asEx(a)?" · "+esc(t("asEx")):""}</span><small>${esc(asTy(a.type))}${a.serial?" · "+esc(a.serial):""} · ${esc(camp)}</small>${a.type==="excavator"?`<small class="asImpCard">${esc(asImpLine(a))}</small>`:""}<small>${esc(asCond(a.cond||"good"))}${a.holder?" · "+esc(a.holder):""}${wait?" · ":""}${wait?esc(t("asWait")):""}</small>${asOosTag(a)}</span><span class="ch">›</span></button>`;
+    return `<button type="button" class="uli asOpen" id="asRow_${esc(a.id)}" data-open="${esc(openId)}">${asThumb(a,"ui asPicT")}<span class="ut"><span class="n">${esc(a.name||t("asNo"))}${asEx(a)?" · "+esc(t("asEx")):""}</span><small>${esc(asTy(a.type))}${a.serial?" · "+esc(a.serial):""} · ${esc(camp)}</small>${a.type==="excavator"?`<small class="asImpCard">${esc(asImpLine(a))}</small>`:""}<small>${esc(asCond(a.cond||"good"))}${a.holder?" · "+esc(a.holder):""}${wait?" · ":""}${wait?esc(t("asWait")):""}</small>${asRentTag(a)}${asOosTag(a)}</span><span class="ch">›</span></button>`;
   };
   const nPend=asPending().length;
   return `<div class="box" id="asList"><h2>${asLogo(28)} ${esc(t("asTitle"))}</h2>
@@ -1118,6 +1126,7 @@ function asFields(a){
   return `<label for="asName">${esc(t("asName"))}</label><input id="asName" data-draft="asName" type="text" autocomplete="off" spellcheck="true" autocapitalize="words" placeholder="${esc(t("asNameH"))}" value="${esc(a.name||"")}">
   <label for="asType">${esc(t("asType"))}</label><div class="typ" id="asTyp">${AS_PICS.map(k=>`<button type="button" class="${pic===k?"on":""}" data-aspic="${k}" title="${esc(asTy(asPicCat(k)))}" aria-label="${esc(asTy(asPicCat(k)))}">${asPicHTML(k)}</button>`).join("")}</div><select id="asType">${AS_TYPES.map(k=>`<option value="${k}"${typ===k?" selected":""}>${esc(asTy(k))}</option>`).join("")}</select>
   <div id="asColBox"${AS_VICON[pic]?"":' style="display:none"'}><label>${esc(t("vcT"))}</label><div class="vcPrev" id="asColPrev">${asColPrevHTML(asVKey(pic,a.name,a.serial),(AS._color==null)?(a.color||a.colour||""):AS._color)}</div>${vColBtns((AS._color==null)?(a.color||a.colour||""):AS._color,"data-ascol")}</div>
+  <div id="asRentBox"${typ==="vehicle"?"":' style="display:none"'}><label>${esc(t("asRentQ"))}</label><div class="asRent">${[[0,"asRentNo"],[1,"asRentYes"]].map(([v,k])=>`<button type="button" class="sec${(asRentNow()?1:0)===v?" on":""}" data-asrent="${v}">${esc(t(k))}</button>`).join("")}</div></div>
   <label for="asSerial">${esc(t("asSerial"))}</label><input id="asSerial" data-draft="asSerial" type="text" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="${esc(t("asSerialH"))}" value="${esc(a.serial||"")}"${a.serial||asVin7(a.vin)?" readonly":""}>${a.serial?`<p class="hint">${esc(t("asIdFixed"))}</p>`:""}<p class="err" id="asIdDup"></p>
   <label for="asCamp">${esc(t("asCamp"))}</label><select id="asCamp" data-draft="asCamp">${asCampRows().map(c=>`<option value="${esc(c.id)}"${c.id===camp?" selected":""}>${esc(asCampDn(c.id,c.name))}${c.example?" ("+esc(t("asEx"))+")":""}</option>`).join("")}</select>
   ${asPlaceFields("asPlace",camp||((asCampRows()[0]||{}).id||""),a.placeId||"")}
@@ -1152,7 +1161,7 @@ function asDetailHTML(u){
   const hrow=m=>m.typ==="workshop"?`<div class="urow asMv asWsRow" data-mid="${esc(m.id)}"><span class="n">${esc(t("asFromWs"))}: ${esc(m.jobName||"")}</span><span class="hint">${esc(asWhen(m.at))} · ${esc(t("asBy"))}: ${esc(m.by||"")}</span></div>`:m.typ==="implement"?`<div class="urow asMv asImpRow" data-mid="${esc(m.id)}"><span class="n">${esc(asImpLab(m.fromImp)||t("asNo"))} → ${esc(asImpLab(m.toImp)||t("asNo"))}</span><span class="hint">${esc(asWhen(m.at))} · ${esc(t("asBy"))}: ${esc(m.by||"")}</span></div>`:`<div class="urow asMv" data-mid="${esc(m.id)}"><span class="n">${esc((asCampDn(m.fromCampId,m.fromName)||asCampName(m.fromCampId))+(m.fromPlaceName?" · "+m.fromPlaceName:""))} → ${esc((asCampDn(m.toCampId,m.toName)||asCampName(m.toCampId))+(m.toPlaceName?" · "+m.toPlaceName:""))}</span><span class="hint">${esc(asWhen(m.at))} · ${esc(t("asBy"))}: ${esc(m.by||"")}${m.note?" · "+esc(m.note):""}${asEx(m)?" · "+esc(t("asEx")):""}</span></div>`;
   return `<div class="box" id="asDetail"><h2>${esc(a.name)}</h2>${asThumb(a,"asHero")}
   <p><b>${esc(asTy(a.type))}</b>${asEx(a)?" · "+esc(t("asEx")):""}${pend?` · <span class="st pending" id="asWaitTag">${esc(t("asWait"))}</span>`:""}</p>
-  ${asOosTag(a)?`<p>${asOosTag(a)}</p>`:""}
+  ${asRentTag(a)?`<p>${asRentTag(a)}</p>`:""}${asOosTag(a)?`<p>${asOosTag(a)}</p>`:""}
   ${asImpSwitch(a)}
   ${asSvcSwitch(a,u)}
   ${asBaseView(a)}
@@ -1212,7 +1221,7 @@ function asReadForm(){
   const campId=($("asCamp")||{}).value||"";
   const c=asCamp(campId);
   const r={name:name.trim(),serial:serial.trim(),holder:holder.trim(),campId:campId,campName:c?c.name:"",type:($("asType")&&$("asType").value)||AS._type||"vehicle",cond:AS._cond||"good",pic:""};
-  r.pic=(AS._pic&&asPicCat(AS._pic)===r.type&&AS_VICON[AS._pic])?AS._pic:"";r.color=r.pic?vColKey(asColNow()):"";Object.assign(r,asReadExtra(r.type));if(!(AS.edit&&asItem(AS.id)&&asItem(AS.id).serial)&&asVin7(r.vin))r.serial=asVin7(r.vin);return r;
+  r.pic=(AS._pic&&asPicCat(AS._pic)===r.type&&AS_VICON[AS._pic])?AS._pic:"";r.color=r.pic?vColKey(asColNow()):"";r.rented=(r.type==="vehicle"&&asRentNow())?1:0;Object.assign(r,asReadExtra(r.type));if(!(AS.edit&&asItem(AS.id)&&asItem(AS.id).serial)&&asVin7(r.vin))r.serial=asVin7(r.vin);return r;
 }
 function asClearDrafts(){["asName","asSerial","asHolder","asCamp","asMoveHolder","asMoveNote","asCampName"].forEach(draftClear)}
 function asSaveItem(u){
@@ -1235,7 +1244,7 @@ function asSaveItem(u){
   if(cur){
     if(!ph)ph=cur.ph||"";
     if(asPendFor(cur.id).length){asErr(t("asHasPend"));return}
-    const data=Object.assign({},cur,{id:cur.id,type:f.type,pic:f.pic,color:f.color,name:f.name,serial:serial,campId:f.campId,campName:f.campName,placeId:pl.placeId,placeName:pl.placeName,holder:f.holder,cond:f.cond,...asPickExtra(f),ph:ph||"",by:cur.by,at:cur.at,updBy:u.name,updAt:new Date().toISOString(),example:asEx({name:f.name})||asEx(cur)?1:0,idFixed:cur.idFixed||(serial?1:0)});
+    const data=Object.assign({},cur,{id:cur.id,type:f.type,pic:f.pic,color:f.color,rented:f.rented?1:0,name:f.name,serial:serial,campId:f.campId,campName:f.campName,placeId:pl.placeId,placeName:pl.placeName,holder:f.holder,cond:f.cond,...asPickExtra(f),ph:ph||"",by:cur.by,at:cur.at,updBy:u.name,updAt:new Date().toISOString(),example:asEx({name:f.name})||asEx(cur)?1:0,idFixed:cur.idFixed||(serial?1:0)});
     if(u.admin){if(put("a",cur.id,data)===false)return}
     else{
       const rid="r"+Date.now();
@@ -1244,7 +1253,7 @@ function asSaveItem(u){
   }else{
     const id=isMv&&serial?asFixedId(serial):("a"+Date.now()),at=new Date().toISOString();
     if(isMv&&serial&&asItem(id)){asErr(t("asIdUsed"));return}
-    const data={id:id,type:f.type,pic:f.pic,color:f.color,name:f.name,serial:serial,campId:f.campId,campName:f.campName,placeId:pl.placeId,placeName:pl.placeName,holder:f.holder,cond:f.cond,...asPickExtra(f),ph:ph||"",by:u.name,at:at,example:asEx({name:f.name})?1:0,idFixed:serial?1:0};
+    const data={id:id,type:f.type,pic:f.pic,color:f.color,rented:f.rented?1:0,name:f.name,serial:serial,campId:f.campId,campName:f.campName,placeId:pl.placeId,placeName:pl.placeName,holder:f.holder,cond:f.cond,...asPickExtra(f),ph:ph||"",by:u.name,at:at,example:asEx({name:f.name})?1:0,idFixed:serial?1:0};
     const pf=AS.prefill;if(pf&&pf.grvId){data.grvId=pf.grvId;if(pf.photoUrl)data.photoUrl=pf.photoUrl}
     if(u.admin){if(put("a",id,data)===false)return}
     else{
@@ -1284,11 +1293,11 @@ function asApprove(id,u){
   if(!u||!(u.admin||isDep(u)))return false;
   const r=all("r").find(x=>x.id===id);if(!r||r.status!=="pending")return false;
   if(r.typ==="add"){
-    const data={id:r.assetId||("a"+Date.now()),type:r.type,pic:r.pic||"",color:r.color||"",name:r.name,serial:r.serial,campId:r.campId,campName:r.campName,placeId:r.placeId||"",placeName:r.placeName||"",holder:r.holder,cond:r.cond,...asPickExtra(r),...(r.photoUrl?{photoUrl:r.photoUrl}:{}),...(r.grvId?{grvId:r.grvId}:{}),ph:r.ph||"",by:r.by,at:r.at,example:r.example?1:0,okBy:u.name,okAt:new Date().toISOString()};
+    const data={id:r.assetId||("a"+Date.now()),type:r.type,pic:r.pic||"",color:r.color||"",rented:r.rented?1:0,name:r.name,serial:r.serial,campId:r.campId,campName:r.campName,placeId:r.placeId||"",placeName:r.placeName||"",holder:r.holder,cond:r.cond,...asPickExtra(r),...(r.photoUrl?{photoUrl:r.photoUrl}:{}),...(r.grvId?{grvId:r.grvId}:{}),ph:r.ph||"",by:r.by,at:r.at,example:r.example?1:0,okBy:u.name,okAt:new Date().toISOString()};
     if(put("a",data.id,data)===false)return false;
   }else if(r.typ==="edit"){
     const cur=asItem(r.assetId);if(!cur)return false;
-    const data=Object.assign({},cur,{type:r.type,pic:r.pic||"",color:r.color==null?(cur.color||""):r.color,name:r.name,serial:cur.serial||r.serial,campId:r.campId,campName:r.campName,placeId:r.placeId||"",placeName:r.placeName||"",holder:r.holder,cond:r.cond,...asPickExtra(r),ph:r.ph||cur.ph||"",updBy:r.by,updAt:r.at,okBy:u.name,okAt:new Date().toISOString(),idFixed:cur.idFixed||((cur.serial||r.serial)?1:0)});
+    const data=Object.assign({},cur,{type:r.type,pic:r.pic||"",color:r.color==null?(cur.color||""):r.color,rented:r.rented==null?(cur.rented?1:0):(r.rented?1:0),name:r.name,serial:cur.serial||r.serial,campId:r.campId,campName:r.campName,placeId:r.placeId||"",placeName:r.placeName||"",holder:r.holder,cond:r.cond,...asPickExtra(r),ph:r.ph||cur.ph||"",updBy:r.by,updAt:r.at,okBy:u.name,okAt:new Date().toISOString(),idFixed:cur.idFixed||((cur.serial||r.serial)?1:0)});
     if(put("a",cur.id,data)===false)return false;
   }else if(r.typ==="move"){
     const cur=asItem(r.assetId);if(!cur)return false;
@@ -1314,9 +1323,9 @@ function asSaveCamp(u){
 function bindWork(u){
   asNav();asEnsureCamps();asEnsureMachines();asEnsurePlaces();
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
-  on("asNew",()=>{AS.prefill=null;AS._type="vehicle";AS._pic="car";AS._color="";AS._cond="good";AS.pendingPhoto=null;asGo("form",{edit:0,id:null})});
+  on("asNew",()=>{AS.prefill=null;AS._type="vehicle";AS._pic="car";AS._color="";AS._rented=0;AS._cond="good";AS.pendingPhoto=null;asGo("form",{edit:0,id:null})});
   on("asGrvBtn",()=>asGo("grv"));
-  document.querySelectorAll(".asGrvMake").forEach(b=>b.onclick=()=>{const g=all("g").find(x=>x.id===b.dataset.gid);if(!g)return;AS.prefill=asGrvPrefill(g);AS._type="other";AS._pic="other";AS._color="";AS._cond="good";AS.pendingPhoto=null;asGo("form",{edit:0,id:null})});
+  document.querySelectorAll(".asGrvMake").forEach(b=>b.onclick=()=>{const g=all("g").find(x=>x.id===b.dataset.gid);if(!g)return;AS.prefill=asGrvPrefill(g);AS._type="other";AS._pic="other";AS._color="";AS._rented=0;AS._cond="good";AS.pendingPhoto=null;asGo("form",{edit:0,id:null})});
   document.querySelectorAll(".asGrvHide").forEach(b=>b.onclick=()=>{if(asGrvMark(b.dataset.gid,u,"hide")!==false)render()});
   on("asSave",()=>asSaveItem(u));
   on("asSaveMove",()=>asSaveMove(u));
@@ -1326,11 +1335,13 @@ function bindWork(u){
   on("asNewCamp",()=>asGo("campform"));
   on("asPlacesBtn",()=>asGo("places",{plOpen:null}));
   asBindPlace("asCamp","asPlace");asBindPlace("asTo","asToPl");if(AS.screen==="places"&&u.admin)asBindPlaces(u);
-  on("asChange",()=>{const a=asItem(AS.id);AS._type=(a&&a.type)||"vehicle";AS._pic=asPicKey(a);AS._color=(a&&(a.color||a.colour))||"";AS._cond=(a&&a.cond)||"good";AS.pendingPhoto=null;asGo("form",{edit:1})});
+  on("asChange",()=>{const a=asItem(AS.id);AS._type=(a&&a.type)||"vehicle";AS._pic=asPicKey(a);AS._color=(a&&(a.color||a.colour))||"";AS._rented=(a&&a.rented)?1:0;AS._cond=(a&&a.cond)||"good";AS.pendingPhoto=null;asGo("form",{edit:1})});
   on("asMoveBtn",()=>asGo("move"));
   const ft=$("asFltType");if(ft)ft.onchange=()=>{AS.fltType=ft.value;render()};
-  const colSync=()=>{const box=$("asColBox");if(box)box.style.display=AS_VICON[AS._pic]?"":"none";const col=asColNow(),pv=$("asColPrev");if(pv)pv.innerHTML=asColPrevHTML(asVKey(AS._pic,($("asName")||{}).value,($("asSerial")||{}).value),col);const k=vColKey(col);document.querySelectorAll("[data-ascol]").forEach(x=>x.classList.toggle("on",x.dataset.ascol===k))};
+  const colSync=()=>{{const rb=$("asRentBox"),ty=$("asType");if(rb&&ty)rb.style.display=ty.value==="vehicle"?"":"none"}const box=$("asColBox");if(box)box.style.display=AS_VICON[AS._pic]?"":"none";const col=asColNow(),pv=$("asColPrev");if(pv)pv.innerHTML=asColPrevHTML(asVKey(AS._pic,($("asName")||{}).value,($("asSerial")||{}).value),col);const k=vColKey(col);document.querySelectorAll("[data-ascol]").forEach(x=>x.classList.toggle("on",x.dataset.ascol===k))};
   const typ=$("asType");const picOn=()=>{document.querySelectorAll("[data-aspic]").forEach(x=>x.classList.toggle("on",x.dataset.aspic===AS._pic));colSync()};
+  document.querySelectorAll("[data-asrent]").forEach(b=>b.onclick=()=>{AS._rented=b.dataset.asrent==="1"?1:0;document.querySelectorAll("[data-asrent]").forEach(x=>x.classList.toggle("on",x===b))});
+  {const ty=$("asType");if(ty)ty.addEventListener("change",()=>{const rb=$("asRentBox");if(rb)rb.style.display=ty.value==="vehicle"?"":"none"})}
   document.querySelectorAll("[data-ascol]").forEach(b=>b.onclick=()=>{const n=b.dataset.ascol;AS._color=(n&&n===vColKey(asColNow()))?"":n;colSync()});
   ["asName","asSerial"].forEach(i=>{const e=$(i);if(e)e.addEventListener("input",colSync)});
   const vinIn=$("asF_vin"),serIn=$("asSerial"),curA=AS.edit?asItem(AS.id):null,fixedId=curA&&curA.serial?curA.serial:"";
@@ -1739,11 +1750,11 @@ Object.assign(window.TMC,{formDraftKey:formDraftKey,formDraftGet:formDraftGet,fo
 FDR.forms.push({k:"item",tab:"work",vals:1,
   on:()=>tab==="work"&&AS.screen==="form"&&!!$("asSave"),
   id:()=>AS.edit?"item_"+AS.id:"item_new"+(AS.prefill&&AS.prefill.grvId?"_"+AS.prefill.grvId:""),
-  st:()=>{const s={id:AS.id,edit:AS.edit?1:0,_type:AS._type,_pic:AS._pic,_color:AS._color,_cond:AS._cond,prefill:AS.prefill||null};if(AS.pendingPhoto&&String(AS.pendingPhoto).length<700000)s.ph=AS.pendingPhoto;return s},
+  st:()=>{const s={id:AS.id,edit:AS.edit?1:0,_type:AS._type,_pic:AS._pic,_color:AS._color,_rented:AS._rented,_cond:AS._cond,prefill:AS.prefill||null};if(AS.pendingPhoto&&String(AS.pendingPhoto).length<700000)s.ph=AS.pendingPhoto;return s},
   has:()=>fdrChanged()||!!AS.pendingPhoto,
   old:d=>!!((d.st||{}).edit&&!asItem((d.st||{}).id)),
   label:st=>{const a=st.edit?asItem(st.id):null;return "📦 "+(a?(a.name||t("asNo"))+" · "+t("asSave"):t("asNew"))},
-  open:st=>{tab="work";Object.assign(AS,{screen:"form",id:st.id||null,edit:st.edit?1:0,_type:st._type||"vehicle",_pic:st._pic||"car",_color:st._color==null?null:st._color,_cond:st._cond||"good",prefill:st.prefill||null,pendingPhoto:st.ph||null})},
+  open:st=>{tab="work";Object.assign(AS,{screen:"form",id:st.id||null,edit:st.edit?1:0,_type:st._type||"vehicle",_pic:st._pic||"car",_color:st._color==null?null:st._color,_rented:st._rented==null?null:st._rented,_cond:st._cond||"good",prefill:st.prefill||null,pendingPhoto:st.ph||null})},
   filled:d=>{const s=d.st||{};if(s.ph){const im=$("asPic");if(im){im.src=s.ph;im.style.display="block";im.style.maxHeight="180px";im.style.width="100%";im.style.objectFit="contain"}}},
   discard:()=>{AS.pendingPhoto=null;AS.prefill=null}});
 FDR.forms.push({k:"move",tab:"work",vals:1,on:()=>tab==="work"&&AS.screen==="move"&&!!$("asSaveMove"),id:()=>"move_"+AS.id,
