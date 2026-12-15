@@ -25,7 +25,7 @@
   "NAME": "TMC Assets",
   "SHORT": "TMC Assets",
   "VER": 11,
-  "VERSION": "1.17.1",
+  "VERSION": "1.18.0",
   "COLOR": "#0e7490",
   "COLOR_DARK": "#155e75",
   "REPORT_COLOR": "#1B7F3B",
@@ -909,6 +909,25 @@ const asPwrSort=(x,y)=>asPwrLab(x).localeCompare(asPwrLab(y),undefined,{sensitiv
 function asPwrOpts(selfId,cur){const rows=all("a").filter(x=>x&&x.id&&x.id!==selfId).sort(asPwrSort);return `<option value=""${cur?"":" selected"}>${esc(t("asPwrNone"))}</option>`+rows.map(x=>`<option value="${esc(x.id)}"${x.id===cur?" selected":""}>${esc(asPwrLab(x))}</option>`).join("")}
 function asPwrTag(a){const p=a&&a.poweredBy?asItem(a.poweredBy):null;return p?`<span class="pwrTag" data-pwr="by">${esc(t("asPwrTag"))} ${esc(asPwrLab(p))}</span>`:""}
 function asPwrsTag(a){const l=a&&a.id?all("a").filter(x=>x&&x.poweredBy===a.id).sort(asPwrSort):[];return l.length?`<span class="pwrTag" data-pwr="of">${esc(t("asPwrOf"))}: ${esc(l.map(x=>x.name||"").join(", "))}</span>`:""}
+/* v1.18.0 (SAMPLE) INSIDE / FITTED TO (Johan 15 Dec 2026): optional insideId = id of the asset this item is inside or fitted to (e.g. Weight Frame -> Mobile Crusher). A tent also lists every item whose Place is that tent's place (beds, side tables). Same pattern as Powered by. */
+const asInNow=()=>{if(AS._in!=null)return AS._in||"";const a=AS.edit?asItem(AS.id):null;return(a&&a.insideId)||""};
+Object.entries({en:{asInQ:"📦 Inside / fitted to",asInNone:"None",asInTag:"📦 Inside:",asInItems:"📦 Items inside"},
+  fr:{asInQ:"📦 Dans / monté sur",asInNone:"Aucun",asInTag:"📦 Dans :",asInItems:"📦 Articles à l'intérieur"},
+  ar:{asInQ:"📦 داخل / مركّب على",asInNone:"لا شيء",asInTag:"📦 داخل:",asInItems:"📦 الأغراض بالداخل"},
+  af:{asInQ:"📦 Binne-in / aangesit op",asInNone:"Geen",asInTag:"📦 Binne-in:",asInItems:"📦 Items binne-in"}}).forEach(e=>{if(T[e[0]])Object.assign(T[e[0]],e[1])});
+{const st=document.createElement("style");st.textContent=".inTag{display:inline-block;background:#ecfeff;color:#155e75;border:2px solid #22d3ee;font-weight:800;font-size:15px;line-height:1.25;padding:3px 9px;border-radius:8px;margin-top:4px;margin-inline-end:6px;white-space:normal}.asInRow{min-height:64px}.asInLine{display:block;padding:8px 2px;font-size:17px;font-weight:700;border-bottom:1px solid #e2e8f0}.asInLine small{display:block;font-size:14px;font-weight:600;color:#475569}";document.head.appendChild(st)}
+function asInLoop(x,selfId){let n=0,c=x;while(c&&c.insideId&&n++<12){if(c.insideId===selfId)return true;c=asItem(c.insideId)}return false}
+function asInOpts(selfId,cur){const rows=all("a").filter(x=>x&&x.id&&x.id!==selfId&&!(selfId&&asInLoop(x,selfId))).sort(asPwrSort);return '<option value=""'+(cur?"":" selected")+'>'+esc(t("asInNone"))+'</option>'+rows.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===cur?" selected":"")+'>'+esc(asPwrLab(x))+'</option>').join("")}
+function asInTag(a){const p=a&&a.insideId?asItem(a.insideId):null;return p?'<span class="inTag" data-in="1">'+esc(t("asInTag"))+' '+esc(p.name||"")+'</span>':""}
+function asInsideOf(a){
+  if(!a||!a.id)return [];const seen={},out=[];
+  const add=x=>{if(x&&x.id&&x.id!==a.id&&!seen[x.id]){seen[x.id]=1;out.push(x)}};
+  all("a").forEach(x=>{if(x&&x.insideId===a.id)add(x)});
+  if(a.type==="tent"&&a.placeId){const pid=(asPlace(a.placeId)||{}).id||a.placeId;all("a").forEach(x=>{if(x&&x.type!=="tent"&&x.placeId&&((asPlace(x.placeId)||{}).id||x.placeId)===pid)add(x)})}
+  return out.sort(asPwrSort)}
+function asInRowHTML(a){return '<button type="button" class="uli asInOpen asInRow" id="asIn_'+esc(a.id)+'" data-open="'+esc(a.id)+'">'+asThumb(a,"ui asPicT")+'<span class="ut"><span class="n">'+esc(a.name||t("asNo"))+'</span><small>'+esc(asTy(a.type))+(a.serial?" · "+esc(a.serial):"")+' · '+esc(asCond(a.cond||"good"))+'</small></span><span class="ch">›</span></button>'}
+function asInsideBox(a){const l=asInsideOf(a);return l.length?'<div class="box" id="asInBox"><h3>'+esc(t("asInItems"))+' ('+l.length+')</h3>'+l.map(asInRowHTML).join("")+'</div>':""}
+function asPlInside(pid){const l=all("a").filter(x=>x&&x.placeId&&(asPlace(x.placeId)||{}).id===pid).sort(asPwrSort);return l.length?'<div class="asInPl"><p class="hint"><b>'+esc(t("asInItems"))+' ('+l.length+')</b></p>'+l.map(x=>'<span class="asInLine">'+esc(x.name||"")+'<small>'+esc(asTy(x.type))+'</small></span>').join("")+'</div>':""}
 const asColNow=()=>{if(AS._color!=null)return AS._color;const a=AS.edit?asItem(AS.id):null;return a?(a.color||a.colour||""):""};
 const asColPrevHTML=(k,col)=>AS_VICON[k]?`<svg class="vic" viewBox="0 0 120 74" role="img" aria-label="${esc(k)}">${paintVIcon(AS_VICON[k],col,k)}</svg>`:""
 function asFixedId(serial){return "m_"+String(serial||"").replace(/[^A-Za-z0-9]/g,"")}
@@ -1127,7 +1146,7 @@ function asPlacesHTML(u){
   const rows=asPlacesOf(AS.plCamp,true);
   const row=p=>{const o=AS.plOpen===p.id,n=asPlCount(p.id),others=rows.filter(x=>x.id!==p.id);
     return `<div class="asPlRow" data-plid="${esc(p.id)}"><button type="button" class="uli asPlOpen" data-plid="${esc(p.id)}"><span class="ui">📍</span><span class="ut"><span class="n">${esc(p.name)}</span><small>${esc(t("asPlItems").replace("{n}",n))}${p.hidden?" · "+esc(t("asPlHidden")):""}</small></span><span class="ch">${o?"⌄":"›"}</span></button>
-    ${o?`<div class="uopen"><label for="asPlName">${esc(t("asPlRename"))}</label><input id="asPlName" type="text" maxlength="${AS_PL_MAX}" autocomplete="off" spellcheck="true" autocapitalize="words" value="${esc(p.name)}">
+    ${o?`<div class="uopen">${asPlInside(p.id)}<label for="asPlName">${esc(t("asPlRename"))}</label><input id="asPlName" type="text" maxlength="${AS_PL_MAX}" autocomplete="off" spellcheck="true" autocapitalize="words" value="${esc(p.name)}">
     <div class="rpAct"><button type="button" id="asPlRen">${esc(t("asPlRename"))}</button><button type="button" class="sec" id="asPlHid">${esc(t(p.hidden?"asPlShow":"asPlHide"))}</button></div>
     ${others.length?`<label for="asPlTo">${esc(t("asPlMerge"))}</label><select id="asPlTo">${others.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select><button type="button" class="sec" id="asPlMrg">${esc(t("asPlMergeGo"))}</button>`:""}</div>`:""}</div>`};
   return `<div class="box" id="asPlaces"><h2>📍 ${esc(t("asPlaces"))}</h2><p class="hint">${esc(t("asPlacesH"))}</p>
@@ -1197,7 +1216,7 @@ function asRowHTML(it){
     const a=it.row,pend=it.pend,wait=!!pend;
     const camp=asWhere(Object.assign({},a,{campName:a.campName||asCampName(a.campId)}));
     const openId=it.kind==="r"?("r:"+a.id):a.id;
-    return `<button type="button" class="uli asOpen" id="asRow_${esc(a.id)}" data-open="${esc(openId)}">${asThumb(a,"ui asPicT")}<span class="ut"><span class="n">${esc(a.name||t("asNo"))}${asEx(a)?" · "+esc(t("asEx")):""}</span><small>${esc(asTy(a.type))}${a.serial?" · "+esc(a.serial):""} · ${esc(camp)}</small>${a.type==="excavator"?`<small class="asImpCard">${esc(asImpLine(a))}</small>`:""}<small>${esc(asCond(a.cond||"good"))}${a.holder?" · "+esc(a.holder):""}${wait?" · ":""}${wait?esc(t("asWait")):""}</small>${asRentTag(a)}${asPwrTag(a)}${asPwrsTag(a)}${asOosTag(a)}</span><span class="ch">›</span></button>`;
+    return `<button type="button" class="uli asOpen" id="asRow_${esc(a.id)}" data-open="${esc(openId)}">${asThumb(a,"ui asPicT")}<span class="ut"><span class="n">${esc(a.name||t("asNo"))}${asEx(a)?" · "+esc(t("asEx")):""}</span><small>${esc(asTy(a.type))}${a.serial?" · "+esc(a.serial):""} · ${esc(camp)}</small>${a.type==="excavator"?`<small class="asImpCard">${esc(asImpLine(a))}</small>`:""}<small>${esc(asCond(a.cond||"good"))}${a.holder?" · "+esc(a.holder):""}${wait?" · ":""}${wait?esc(t("asWait")):""}</small>${asRentTag(a)}${asPwrTag(a)}${asPwrsTag(a)}${asInTag(a)}${asOosTag(a)}</span><span class="ch">›</span></button>`;
 }
 function asListHTML(u){
   const rows=asListRows();
@@ -1220,6 +1239,7 @@ function asFields(a){
   <div id="asColBox"${AS_VICON[pic]?"":' style="display:none"'}><label>${esc(t("vcT"))}</label><div class="vcPrev" id="asColPrev">${asColPrevHTML(asVKey(pic,a.name,a.serial),(AS._color==null)?(a.color||a.colour||""):AS._color)}</div>${vColBtns((AS._color==null)?(a.color||a.colour||""):AS._color,"data-ascol")}</div>
   <div id="asRentBox"${typ==="vehicle"?"":' style="display:none"'}><label>${esc(t("asRentQ"))}</label><div class="asRent">${[[0,"asRentNo"],[1,"asRentYes"]].map(([v,k])=>`<button type="button" class="sec${(asRentNow()?1:0)===v?" on":""}" data-asrent="${v}">${esc(t(k))}</button>`).join("")}</div></div>
   <label for="asPwr">${esc(t("asPwrQ"))}</label><select id="asPwr" data-draft="asPwr">${asPwrOpts(AS.edit?AS.id:"",asPwrNow())}</select>
+  <label for="asIn">${esc(t("asInQ"))}</label><select id="asIn" data-draft="asIn">${asInOpts(AS.edit?AS.id:"",asInNow())}</select>
   <label for="asSerial">${esc(t("asSerial"))}</label><input id="asSerial" data-draft="asSerial" type="text" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="${esc(t("asSerialH"))}" value="${esc(a.serial||"")}"${a.serial||asVin7(a.vin)?" readonly":""}>${a.serial?`<p class="hint">${esc(t("asIdFixed"))}</p>`:""}<p class="err" id="asIdDup"></p>
   <label for="asCamp">${esc(t("asCamp"))}</label><select id="asCamp" data-draft="asCamp">${asCampRows().map(c=>`<option value="${esc(c.id)}"${c.id===camp?" selected":""}>${esc(asCampDn(c.id,c.name))}${c.example?" ("+esc(t("asEx"))+")":""}</option>`).join("")}</select>
   ${asPlaceFields("asPlace",camp||((asCampRows()[0]||{}).id||""),a.placeId||"")}
@@ -1254,7 +1274,7 @@ function asDetailHTML(u){
   const hrow=m=>m.typ==="workshop"?`<div class="urow asMv asWsRow" data-mid="${esc(m.id)}"><span class="n">${esc(t("asFromWs"))}: ${esc(m.jobName||"")}</span><span class="hint">${esc(asWhen(m.at))} · ${esc(t("asBy"))}: ${esc(m.by||"")}</span></div>`:m.typ==="implement"?`<div class="urow asMv asImpRow" data-mid="${esc(m.id)}"><span class="n">${esc(asImpLab(m.fromImp)||t("asNo"))} → ${esc(asImpLab(m.toImp)||t("asNo"))}</span><span class="hint">${esc(asWhen(m.at))} · ${esc(t("asBy"))}: ${esc(m.by||"")}</span></div>`:`<div class="urow asMv" data-mid="${esc(m.id)}"><span class="n">${esc((asCampDn(m.fromCampId,m.fromName)||asCampName(m.fromCampId))+(m.fromPlaceName?" · "+m.fromPlaceName:""))} → ${esc((asCampDn(m.toCampId,m.toName)||asCampName(m.toCampId))+(m.toPlaceName?" · "+m.toPlaceName:""))}</span><span class="hint">${esc(asWhen(m.at))} · ${esc(t("asBy"))}: ${esc(m.by||"")}${m.note?" · "+esc(m.note):""}${asEx(m)?" · "+esc(t("asEx")):""}</span></div>`;
   return `<div class="box" id="asDetail"><h2>${esc(a.name)}</h2>${asThumb(a,"asHero")}
   <p><b>${esc(asTy(a.type))}</b>${asEx(a)?" · "+esc(t("asEx")):""}${pend?` · <span class="st pending" id="asWaitTag">${esc(t("asWait"))}</span>`:""}</p>
-  ${asRentTag(a)?`<p>${asRentTag(a)}</p>`:""}${(asPwrTag(a)||asPwrsTag(a))?`<p>${asPwrTag(a)}${asPwrsTag(a)}</p>`:""}${asOosTag(a)?`<p>${asOosTag(a)}</p>`:""}
+  ${asRentTag(a)?`<p>${asRentTag(a)}</p>`:""}${(asPwrTag(a)||asPwrsTag(a))?`<p>${asPwrTag(a)}${asPwrsTag(a)}</p>`:""}${asInTag(a)?`<p>${asInTag(a)}</p>`:""}${asOosTag(a)?`<p>${asOosTag(a)}</p>`:""}
   ${asImpSwitch(a)}
   ${asSvcSwitch(a,u)}
   ${asBaseView(a)}
@@ -1262,6 +1282,7 @@ function asDetailHTML(u){
   <p class="hint">${esc(t("asBy"))}: ${esc(a.by||"")} · ${esc(asWhen(a.at))}</p>
   ${fixBtn("a",a.id,"name")}${fixedNote(a)}
   ${canKind("a","add")||canKind("r","add")?`<button type="button" id="asChange">${esc(t("asChange"))}</button><button type="button" class="sec" id="asMoveBtn">${esc(t("asMove"))}</button>`:""}</div>
+  ${asInsideBox(a)}
   <div class="box" id="asHist"><h3>${esc(t("asHist"))}</h3>${hist.length?hist.map(hrow).join(""):`<p class="hint">${esc(t("asNoHist"))}</p>`}</div>
   <div class="box" id="asPicBox"><h3>${esc(t("asPhoto"))}</h3>${a.ph?asPic(a.ph):`<p class="hint">${esc(t("asNo"))}</p>`}${phBtn(a.ph)}</div>`;
 }
@@ -1283,7 +1304,7 @@ function asApprHTML(u){
     const typ=r.typ==="move"?t("asMove"):r.typ==="edit"?t("asChange"):t("asNew");
     const bits=[];
     if(r.typ==="move"){bits.push(t("asFrom")+": "+(asCampDn(r.fromCampId,r.fromName)||asCampName(r.fromCampId))+(r.fromPlaceName?" · "+r.fromPlaceName:""));bits.push(t("asTo")+": "+(asCampDn(r.toCampId,r.toName)||asCampName(r.toCampId))+(r.toPlaceName?" · "+r.toPlaceName:""));if(r.note)bits.push(r.note)}
-    else{bits.push(asTy(r.type));if(r.serial)bits.push(r.serial);if(r.poweredBy&&asItem(r.poweredBy))bits.push(t("asPwrTag")+" "+asPwrLab(asItem(r.poweredBy)));bits.push(asWhere(Object.assign({},r,{campName:r.campName||asCampName(r.campId)})));if(r.holder)bits.push(r.holder);bits.push(asCond(r.cond))}
+    else{bits.push(asTy(r.type));if(r.serial)bits.push(r.serial);if(r.poweredBy&&asItem(r.poweredBy))bits.push(t("asPwrTag")+" "+asPwrLab(asItem(r.poweredBy)));if(r.insideId&&asItem(r.insideId))bits.push(t("asInTag")+" "+asPwrLab(asItem(r.insideId)));bits.push(asWhere(Object.assign({},r,{campName:r.campName||asCampName(r.campId)})));if(r.holder)bits.push(r.holder);bits.push(asCond(r.cond))}
     return `<div class="box asReq" id="asReq_${esc(r.id)}" data-rid="${esc(r.id)}"><h3>${esc(r.name||typ)}</h3>
     <p><span class="st pending">${esc(t("asWait"))}</span> · ${esc(typ)}${asEx(r)?" · "+esc(t("asEx")):""}</p>
     <p class="hint">${esc(bits.join(" · "))}</p>${(()=>{if(r.typ==="move")return "";const cur=r.typ==="edit"?asItem(r.assetId):null,id=cur&&cur.serial?cur.serial:(r.serial||"");const w=[asVinWarn(r.vin,id),r.typ==="add"?asIdWarn(r.serial,r.assetId):""].filter(Boolean);return w.map(x=>`<p class="err asDupWarn" style="display:block">${esc(x)}</p>`).join("")})()}
@@ -1314,9 +1335,9 @@ function asReadForm(){
   const campId=($("asCamp")||{}).value||"";
   const c=asCamp(campId);
   const r={name:name.trim(),serial:serial.trim(),holder:holder.trim(),campId:campId,campName:c?c.name:"",type:($("asType")&&$("asType").value)||AS._type||"vehicle",cond:AS._cond||"good",pic:""};
-  r.pic=(AS._pic&&asPicCat(AS._pic)===r.type&&AS_VICON[AS._pic])?AS._pic:"";r.color=r.pic?vColKey(asColNow()):"";r.rented=(r.type==="vehicle"&&asRentNow())?1:0;r.poweredBy=(($("asPwr")||{}).value||"")===(AS.edit?AS.id:"")?"":(($("asPwr")||{}).value||"");Object.assign(r,asReadExtra(r.type));if(!(AS.edit&&asItem(AS.id)&&asItem(AS.id).serial)&&asVin7(r.vin))r.serial=asVin7(r.vin);return r;
+  r.pic=(AS._pic&&asPicCat(AS._pic)===r.type&&AS_VICON[AS._pic])?AS._pic:"";r.color=r.pic?vColKey(asColNow()):"";r.rented=(r.type==="vehicle"&&asRentNow())?1:0;r.poweredBy=(($("asPwr")||{}).value||"")===(AS.edit?AS.id:"")?"":(($("asPwr")||{}).value||"");r.insideId=(($("asIn")||{}).value||"")===(AS.edit?AS.id:"")?"":(($("asIn")||{}).value||"");Object.assign(r,asReadExtra(r.type));if(!(AS.edit&&asItem(AS.id)&&asItem(AS.id).serial)&&asVin7(r.vin))r.serial=asVin7(r.vin);return r;
 }
-function asClearDrafts(){["asName","asSerial","asHolder","asCamp","asPwr","asMoveHolder","asMoveNote","asCampName"].forEach(draftClear)}
+function asClearDrafts(){["asName","asSerial","asHolder","asCamp","asPwr","asIn","asMoveHolder","asMoveNote","asCampName"].forEach(draftClear)}
 function asSaveItem(u){
   const f=asReadForm();
   const cur=AS.edit?asItem(AS.id):null;
@@ -1337,7 +1358,7 @@ function asSaveItem(u){
   if(cur){
     if(!ph)ph=cur.ph||"";
     if(asPendFor(cur.id).length){asErr(t("asHasPend"));return}
-    const data=Object.assign({},cur,{id:cur.id,type:f.type,pic:f.pic,color:f.color,rented:f.rented?1:0,poweredBy:f.poweredBy||"",name:f.name,serial:serial,campId:f.campId,campName:f.campName,placeId:pl.placeId,placeName:pl.placeName,holder:f.holder,cond:f.cond,...asPickExtra(f),ph:ph||"",by:cur.by,at:cur.at,updBy:u.name,updAt:new Date().toISOString(),example:asEx({name:f.name})||asEx(cur)?1:0,idFixed:cur.idFixed||(serial?1:0)});
+    const data=Object.assign({},cur,{id:cur.id,type:f.type,pic:f.pic,color:f.color,rented:f.rented?1:0,poweredBy:f.poweredBy||"",insideId:f.insideId||"",name:f.name,serial:serial,campId:f.campId,campName:f.campName,placeId:pl.placeId,placeName:pl.placeName,holder:f.holder,cond:f.cond,...asPickExtra(f),ph:ph||"",by:cur.by,at:cur.at,updBy:u.name,updAt:new Date().toISOString(),example:asEx({name:f.name})||asEx(cur)?1:0,idFixed:cur.idFixed||(serial?1:0)});
     if(u.admin){if(put("a",cur.id,data)===false)return}
     else{
       const rid="r"+Date.now();
@@ -1346,7 +1367,7 @@ function asSaveItem(u){
   }else{
     const id=isMv&&serial?asFixedId(serial):("a"+Date.now()),at=new Date().toISOString();
     if(isMv&&serial&&asItem(id)){asErr(t("asIdUsed"));return}
-    const data={id:id,type:f.type,pic:f.pic,color:f.color,rented:f.rented?1:0,poweredBy:f.poweredBy||"",name:f.name,serial:serial,campId:f.campId,campName:f.campName,placeId:pl.placeId,placeName:pl.placeName,holder:f.holder,cond:f.cond,...asPickExtra(f),ph:ph||"",by:u.name,at:at,example:asEx({name:f.name})?1:0,idFixed:serial?1:0};
+    const data={id:id,type:f.type,pic:f.pic,color:f.color,rented:f.rented?1:0,poweredBy:f.poweredBy||"",insideId:f.insideId||"",name:f.name,serial:serial,campId:f.campId,campName:f.campName,placeId:pl.placeId,placeName:pl.placeName,holder:f.holder,cond:f.cond,...asPickExtra(f),ph:ph||"",by:u.name,at:at,example:asEx({name:f.name})?1:0,idFixed:serial?1:0};
     const pf=AS.prefill;if(pf&&pf.grvId){data.grvId=pf.grvId;if(pf.photoUrl)data.photoUrl=pf.photoUrl}
     if(u.admin){if(put("a",id,data)===false)return}
     else{
@@ -1386,11 +1407,11 @@ function asApprove(id,u){
   if(!u||!(u.admin||isDep(u)))return false;
   const r=all("r").find(x=>x.id===id);if(!r||r.status!=="pending")return false;
   if(r.typ==="add"){
-    const data={id:r.assetId||("a"+Date.now()),type:r.type,pic:r.pic||"",color:r.color||"",rented:r.rented?1:0,poweredBy:r.poweredBy||"",name:r.name,serial:r.serial,campId:r.campId,campName:r.campName,placeId:r.placeId||"",placeName:r.placeName||"",holder:r.holder,cond:r.cond,...asPickExtra(r),...(r.photoUrl?{photoUrl:r.photoUrl}:{}),...(r.grvId?{grvId:r.grvId}:{}),ph:r.ph||"",by:r.by,at:r.at,example:r.example?1:0,okBy:u.name,okAt:new Date().toISOString()};
+    const data={id:r.assetId||("a"+Date.now()),type:r.type,pic:r.pic||"",color:r.color||"",rented:r.rented?1:0,poweredBy:r.poweredBy||"",insideId:r.insideId||"",name:r.name,serial:r.serial,campId:r.campId,campName:r.campName,placeId:r.placeId||"",placeName:r.placeName||"",holder:r.holder,cond:r.cond,...asPickExtra(r),...(r.photoUrl?{photoUrl:r.photoUrl}:{}),...(r.grvId?{grvId:r.grvId}:{}),ph:r.ph||"",by:r.by,at:r.at,example:r.example?1:0,okBy:u.name,okAt:new Date().toISOString()};
     if(put("a",data.id,data)===false)return false;
   }else if(r.typ==="edit"){
     const cur=asItem(r.assetId);if(!cur)return false;
-    const data=Object.assign({},cur,{type:r.type,pic:r.pic||"",color:r.color==null?(cur.color||""):r.color,rented:r.rented==null?(cur.rented?1:0):(r.rented?1:0),poweredBy:r.poweredBy==null?(cur.poweredBy||""):r.poweredBy,name:r.name,serial:cur.serial||r.serial,campId:r.campId,campName:r.campName,placeId:r.placeId||"",placeName:r.placeName||"",holder:r.holder,cond:r.cond,...asPickExtra(r),ph:r.ph||cur.ph||"",updBy:r.by,updAt:r.at,okBy:u.name,okAt:new Date().toISOString(),idFixed:cur.idFixed||((cur.serial||r.serial)?1:0)});
+    const data=Object.assign({},cur,{type:r.type,pic:r.pic||"",color:r.color==null?(cur.color||""):r.color,rented:r.rented==null?(cur.rented?1:0):(r.rented?1:0),poweredBy:r.poweredBy==null?(cur.poweredBy||""):r.poweredBy,insideId:r.insideId==null?(cur.insideId||""):r.insideId,name:r.name,serial:cur.serial||r.serial,campId:r.campId,campName:r.campName,placeId:r.placeId||"",placeName:r.placeName||"",holder:r.holder,cond:r.cond,...asPickExtra(r),ph:r.ph||cur.ph||"",updBy:r.by,updAt:r.at,okBy:u.name,okAt:new Date().toISOString(),idFixed:cur.idFixed||((cur.serial||r.serial)?1:0)});
     if(put("a",cur.id,data)===false)return false;
   }else if(r.typ==="move"){
     const cur=asItem(r.assetId);if(!cur)return false;
@@ -1416,9 +1437,9 @@ function asSaveCamp(u){
 function bindWork(u){
   asNav();asEnsureCamps();asEnsureMachines();asEnsurePlaces();
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
-  on("asNew",()=>{AS.prefill=null;AS._type="vehicle";AS._pic="car";AS._color="";AS._rented=0;AS._pwr="";AS._cond="good";AS.pendingPhoto=null;asGo("form",{edit:0,id:null})});
+  on("asNew",()=>{AS.prefill=null;AS._type="vehicle";AS._pic="car";AS._color="";AS._rented=0;AS._pwr="";AS._in="";AS._cond="good";AS.pendingPhoto=null;asGo("form",{edit:0,id:null})});
   on("asGrvBtn",()=>asGo("grv"));
-  document.querySelectorAll(".asGrvMake").forEach(b=>b.onclick=()=>{const g=all("g").find(x=>x.id===b.dataset.gid);if(!g)return;AS.prefill=asGrvPrefill(g);AS._type="other";AS._pic="other";AS._color="";AS._rented=0;AS._pwr="";AS._cond="good";AS.pendingPhoto=null;asGo("form",{edit:0,id:null})});
+  document.querySelectorAll(".asGrvMake").forEach(b=>b.onclick=()=>{const g=all("g").find(x=>x.id===b.dataset.gid);if(!g)return;AS.prefill=asGrvPrefill(g);AS._type="other";AS._pic="other";AS._color="";AS._rented=0;AS._pwr="";AS._in="";AS._cond="good";AS.pendingPhoto=null;asGo("form",{edit:0,id:null})});
   document.querySelectorAll(".asGrvHide").forEach(b=>b.onclick=()=>{if(asGrvMark(b.dataset.gid,u,"hide")!==false)render()});
   on("asSave",()=>asSaveItem(u));
   on("asSaveMove",()=>asSaveMove(u));
@@ -1428,13 +1449,14 @@ function bindWork(u){
   on("asNewCamp",()=>asGo("campform"));
   on("asPlacesBtn",()=>asGo("places",{plOpen:null}));
   asBindPlace("asCamp","asPlace");asBindPlace("asTo","asToPl");if(AS.screen==="places"&&u.admin)asBindPlaces(u);
-  on("asChange",()=>{const a=asItem(AS.id);AS._type=(a&&a.type)||"vehicle";AS._pic=asPicKey(a);AS._color=(a&&(a.color||a.colour))||"";AS._rented=(a&&a.rented)?1:0;AS._pwr=(a&&a.poweredBy)||"";AS._cond=(a&&a.cond)||"good";AS.pendingPhoto=null;asGo("form",{edit:1})});
+  on("asChange",()=>{const a=asItem(AS.id);AS._type=(a&&a.type)||"vehicle";AS._pic=asPicKey(a);AS._color=(a&&(a.color||a.colour))||"";AS._rented=(a&&a.rented)?1:0;AS._pwr=(a&&a.poweredBy)||"";AS._in=(a&&a.insideId)||"";AS._cond=(a&&a.cond)||"good";AS.pendingPhoto=null;asGo("form",{edit:1})});
   on("asMoveBtn",()=>asGo("move"));
   const ft=$("asFltType");if(ft)ft.onchange=()=>{AS.fltType=ft.value;render()};
   const colSync=()=>{{const rb=$("asRentBox"),ty=$("asType");if(rb&&ty)rb.style.display=ty.value==="vehicle"?"":"none"}const box=$("asColBox");if(box)box.style.display=AS_VICON[AS._pic]?"":"none";const col=asColNow(),pv=$("asColPrev");if(pv)pv.innerHTML=asColPrevHTML(asVKey(AS._pic,($("asName")||{}).value,($("asSerial")||{}).value),col);const k=vColKey(col);document.querySelectorAll("[data-ascol]").forEach(x=>x.classList.toggle("on",x.dataset.ascol===k))};
   const typ=$("asType");const picOn=()=>{document.querySelectorAll("[data-aspic]").forEach(x=>x.classList.toggle("on",x.dataset.aspic===AS._pic));colSync()};
   document.querySelectorAll("[data-asrent]").forEach(b=>b.onclick=()=>{AS._rented=b.dataset.asrent==="1"?1:0;document.querySelectorAll("[data-asrent]").forEach(x=>x.classList.toggle("on",x===b))});
   {const pw=$("asPwr");if(pw)pw.addEventListener("change",()=>{AS._pwr=pw.value||""})}
+  {const ib=$("asIn");if(ib)ib.addEventListener("change",()=>{AS._in=ib.value||""})}
   {const ty=$("asType");if(ty)ty.addEventListener("change",()=>{const rb=$("asRentBox");if(rb)rb.style.display=ty.value==="vehicle"?"":"none"})}
   document.querySelectorAll("[data-ascol]").forEach(b=>b.onclick=()=>{const n=b.dataset.ascol;AS._color=(n&&n===vColKey(asColNow()))?"":n;colSync()});
   ["asName","asSerial"].forEach(i=>{const e=$(i);if(e)e.addEventListener("input",colSync)});
@@ -1450,7 +1472,8 @@ function bindWork(u){
   document.querySelectorAll("[data-ascond]").forEach(b=>b.onclick=()=>{AS._cond=b.dataset.ascond;document.querySelectorAll("[data-ascond]").forEach(x=>x.classList.toggle("on",x.dataset.ascond===AS._cond))});
   document.querySelectorAll("[data-asimp]").forEach(b=>b.onclick=()=>{if(asSetImplement(asItem(AS.id),b.dataset.asimp,u))render()});
   document.querySelectorAll("[data-assvc]").forEach(b=>b.onclick=()=>{if(asSetSvc(asItem(AS.id),b.dataset.assvc,u))render()});
-  document.querySelectorAll(".asOpen").forEach(b=>b.onclick=()=>{const fs=AS.screen==="site"?1:0;asGo("detail",{id:b.dataset.open,edit:0,fromSite:fs})});
+  document.querySelectorAll(".asOpen").forEach(b=>b.onclick=()=>{const fs=AS.screen==="site"?1:0;asGo("detail",{id:b.dataset.open,edit:0,fromSite:fs,fromIn:null})});
+  document.querySelectorAll(".asInOpen").forEach(b=>b.onclick=()=>{asGo("detail",{id:b.dataset.open,edit:0,fromIn:AS.id})});
   document.querySelectorAll(".asSiteBtn").forEach(b=>b.onclick=()=>asGo("site",{site:b.dataset.site,fromSite:0}));
   document.querySelectorAll(".asYes").forEach(b=>b.onclick=()=>{asApprove(b.dataset.rid,u);render()});
   document.querySelectorAll(".asNo").forEach(b=>b.onclick=()=>{asReject(b.dataset.rid,u);render()});
@@ -1462,9 +1485,9 @@ function bindWork(u){
 }
 function asNav(){
   if(asNav.done||!window.TMC.nav)return;asNav.done=1;const N=window.TMC.nav;
-  N.keys.push(o=>{if(o.t==="work"){o.sc=AS.screen;o.ai=AS.id||"";o.ed=AS.edit?1:0;if(AS.site)o.si=AS.site;if(AS.fromSite)o.fs=1}return o});
-  N.sets.push(o=>{if(o.t==="work"){AS.screen=o.sc||"list";AS.id=o.ai||null;AS.edit=o.ed?1:0;AS.site=o.si||null;AS.fromSite=o.fs?1:0;AS.pendingPhoto=null}});
-  N.ups.push(()=>{if(tab!=="work")return false;let to=null;if(AS.screen==="site")to="sites";else if(AS.screen==="detail"&&AS.fromSite&&AS.site)to="site";else if(AS.screen==="move"||(AS.screen==="form"&&AS.edit))to="detail";else if(AS.screen==="form"&&AS.prefill&&AS.prefill.grvId){to="grv";AS.prefill=null}else if(AS.screen==="campform"||AS.screen==="places")to="camps";else if(AS.screen==="detail"||AS.screen==="form"||AS.screen==="approvals"||AS.screen==="camps"||AS.screen==="grv")to="list";else return false;AS.screen=to;AS.pendingPhoto=null;if(to==="list"||to==="sites"||to==="site"){AS.id=null;AS.edit=0}if(to!=="site"&&to!=="detail"&&to!=="sites")AS.fromSite=0;if(to==="sites")AS.site=null;N.st=N.st.filter(k=>{try{const o=JSON.parse(k);return !(o.t==="work"&&o.sc&&o.sc!=="list")}catch(e){return true}});return true});
+  N.keys.push(o=>{if(o.t==="work"){o.sc=AS.screen;o.ai=AS.id||"";o.ed=AS.edit?1:0;if(AS.site)o.si=AS.site;if(AS.fromSite)o.fs=1;if(AS.fromIn)o.fi=AS.fromIn}return o});
+  N.sets.push(o=>{if(o.t==="work"){AS.screen=o.sc||"list";AS.id=o.ai||null;AS.edit=o.ed?1:0;AS.site=o.si||null;AS.fromSite=o.fs?1:0;AS.fromIn=o.fi||null;AS.pendingPhoto=null}});
+  N.ups.push(()=>{if(tab!=="work")return false;let to=null;if(AS.screen==="site")to="sites";else if(AS.screen==="detail"&&AS.fromIn&&asItem(AS.fromIn)){to="detail";AS.id=AS.fromIn;AS.fromIn=null}else if(AS.screen==="detail"&&AS.fromSite&&AS.site)to="site";else if(AS.screen==="move"||(AS.screen==="form"&&AS.edit))to="detail";else if(AS.screen==="form"&&AS.prefill&&AS.prefill.grvId){to="grv";AS.prefill=null}else if(AS.screen==="campform"||AS.screen==="places")to="camps";else if(AS.screen==="detail"||AS.screen==="form"||AS.screen==="approvals"||AS.screen==="camps"||AS.screen==="grv")to="list";else return false;AS.screen=to;AS.pendingPhoto=null;if(to==="list"||to==="sites"||to==="site"){AS.id=null;AS.edit=0}if(to!=="site"&&to!=="detail"&&to!=="sites")AS.fromSite=0;if(to==="sites")AS.site=null;N.st=N.st.filter(k=>{try{const o=JSON.parse(k);return !(o.t==="work"&&o.sc&&o.sc!=="list")}catch(e){return true}});return true});
   N.dirty.push(()=>tab==="work"&&AS.screen==="form"&&!!AS.pendingPhoto);
   N.clear.push(()=>{AS.pendingPhoto=null});
 }
@@ -1479,7 +1502,7 @@ viewHTML=function(u){
 };
 bindMain=function(u){
   _asBind(u);
-  {const it=document.querySelector(".tile[data-tab=work]");if(it)it.onclick=()=>{if(AS.screen==="sites"||AS.screen==="site"||AS.fromSite){AS.screen="list";AS.site=null;AS.fromSite=0;AS.id=null;AS.edit=0}tab="work";shareQr=0;syncScr=0;render()}}
+  {const it=document.querySelector(".tile[data-tab=work]");if(it)it.onclick=()=>{if(AS.screen==="sites"||AS.screen==="site"||AS.fromSite||AS.fromIn){AS.screen="list";AS.site=null;AS.fromSite=0;AS.fromIn=null;AS.id=null;AS.edit=0}tab="work";shareQr=0;syncScr=0;render()}}
   {const st=$("asSitesTile");if(st)st.onclick=()=>{AS.screen="sites";AS.site=null;AS.fromSite=0;AS.id=null;AS.edit=0;tab="work";shareQr=0;syncScr=0;render()}}
   const e=$("asHomeAp");if(e)e.onclick=()=>{tab="work";asGo("approvals")};
 };
@@ -1847,11 +1870,11 @@ Object.assign(window.TMC,{formDraftKey:formDraftKey,formDraftGet:formDraftGet,fo
 FDR.forms.push({k:"item",tab:"work",vals:1,
   on:()=>tab==="work"&&AS.screen==="form"&&!!$("asSave"),
   id:()=>AS.edit?"item_"+AS.id:"item_new"+(AS.prefill&&AS.prefill.grvId?"_"+AS.prefill.grvId:""),
-  st:()=>{const s={id:AS.id,edit:AS.edit?1:0,_type:AS._type,_pic:AS._pic,_color:AS._color,_rented:AS._rented,_pwr:AS._pwr,_cond:AS._cond,prefill:AS.prefill||null};if(AS.pendingPhoto&&String(AS.pendingPhoto).length<700000)s.ph=AS.pendingPhoto;return s},
+  st:()=>{const s={id:AS.id,edit:AS.edit?1:0,_type:AS._type,_pic:AS._pic,_color:AS._color,_rented:AS._rented,_pwr:AS._pwr,_in:AS._in,_cond:AS._cond,prefill:AS.prefill||null};if(AS.pendingPhoto&&String(AS.pendingPhoto).length<700000)s.ph=AS.pendingPhoto;return s},
   has:()=>fdrChanged()||!!AS.pendingPhoto,
   old:d=>!!((d.st||{}).edit&&!asItem((d.st||{}).id)),
   label:st=>{const a=st.edit?asItem(st.id):null;return "📦 "+(a?(a.name||t("asNo"))+" · "+t("asSave"):t("asNew"))},
-  open:st=>{tab="work";Object.assign(AS,{screen:"form",id:st.id||null,edit:st.edit?1:0,_type:st._type||"vehicle",_pic:st._pic||"car",_color:st._color==null?null:st._color,_rented:st._rented==null?null:st._rented,_pwr:st._pwr==null?null:st._pwr,_cond:st._cond||"good",prefill:st.prefill||null,pendingPhoto:st.ph||null})},
+  open:st=>{tab="work";Object.assign(AS,{screen:"form",id:st.id||null,edit:st.edit?1:0,_type:st._type||"vehicle",_pic:st._pic||"car",_color:st._color==null?null:st._color,_rented:st._rented==null?null:st._rented,_pwr:st._pwr==null?null:st._pwr,_in:st._in==null?null:st._in,_cond:st._cond||"good",prefill:st.prefill||null,pendingPhoto:st.ph||null})},
   filled:d=>{const s=d.st||{};if(s.ph){const im=$("asPic");if(im){im.src=s.ph;im.style.display="block";im.style.maxHeight="180px";im.style.width="100%";im.style.objectFit="contain"}}},
   discard:()=>{AS.pendingPhoto=null;AS.prefill=null}});
 FDR.forms.push({k:"move",tab:"work",vals:1,on:()=>tab==="work"&&AS.screen==="move"&&!!$("asSaveMove"),id:()=>"move_"+AS.id,
